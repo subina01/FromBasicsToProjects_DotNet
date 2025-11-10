@@ -1,0 +1,311 @@
+﻿@model TaskManagement.Application.DTOs.Project.ProjectDetailsDto
+@{
+    ViewData["Title"] = "Project Details";
+}
+
+<link rel="stylesheet" href="~/css/ProjectDetails.css" />
+
+<div class="details-container">
+    <div class="details-header">
+        <div class="header-left">
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Projects
+            </a>
+        </div>
+        <div class="header-right">
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="UpdateEndDate" asp-route-id="@Model.Id" class="btn btn-sm btn-warning">
+                        <i class="fas fa-calendar-alt"></i> Update End Date
+                    </a>
+                }
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this project? All associated tasks will also be deleted.');">
+                    <button type="submit" class="btn btn-sm btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <!-- Project Main Info -->
+    <div class="project-main-info">
+        <div class="project-title-section">
+            <h1>@Model.Name</h1>
+            <span class="badge badge-@GetStatusBadgeClass(Model.Status) badge-large">@Model.Status</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <div class="project-description">
+                <h3><i class="fas fa-align-left"></i> Description</h3>
+                <p>@Model.Description</p>
+            </div>
+        }
+
+        <!-- Project Meta Info -->
+        <div class="project-meta-grid">
+            <div class="meta-card">
+                <i class="fas fa-user"></i>
+                <div class="meta-content">
+                    <span class="meta-label">Created By</span>
+                    <span class="meta-value">@Model.CreatedByName</span>
+                </div>
+            </div>
+
+            <div class="meta-card">
+                <i class="fas fa-calendar-plus"></i>
+                <div class="meta-content">
+                    <span class="meta-label">Start Date</span>
+                    <span class="meta-value">@Model.StartDate.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+
+            @if (Model.EndDate.HasValue)
+            {
+                <div class="meta-card">
+                    <i class="fas fa-calendar-check"></i>
+                    <div class="meta-content">
+                        <span class="meta-label">End Date</span>
+                        <span class="meta-value @(Model.IsOverdue ? "text-danger" : "")">
+                            @Model.EndDate.Value.ToString("MMM dd, yyyy")
+                            @if (Model.IsOverdue)
+                            {
+                                <span class="overdue-text">(Overdue)</span>
+                            }
+                        </span>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.ClientName))
+            {
+                <div class="meta-card">
+                    <i class="fas fa-briefcase"></i>
+                    <div class="meta-content">
+                        <span class="meta-label">Client</span>
+                        <span class="meta-value">@Model.ClientName</span>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Budget.HasValue)
+            {
+                <div class="meta-card">
+                    <i class="fas fa-dollar-sign"></i>
+                    <div class="meta-content">
+                        <span class="meta-label">Budget</span>
+                        <span class="meta-value">$@Model.Budget.Value.ToString("N2")</span>
+                    </div>
+                </div>
+            }
+
+            <div class="meta-card">
+                <i class="fas fa-clock"></i>
+                <div class="meta-content">
+                    <span class="meta-label">Created At</span>
+                    <span class="meta-value">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Statistics -->
+        <div class="project-stats-section">
+            <div class="stats-header">
+                <h3><i class="fas fa-chart-bar"></i> Project Statistics</h3>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <i class="fas fa-tasks"></i>
+                    <div>
+                        <span class="stat-number">@Model.TotalTasks</span>
+                        <span class="stat-label">Total Tasks</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-success">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <span class="stat-number">@Model.CompletedTasks</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <i class="fas fa-hourglass-half"></i>
+                    <div>
+                        <span class="stat-number">@Model.InProgressTasks</span>
+                        <span class="stat-label">In Progress</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-info">
+                    <i class="fas fa-plus-circle"></i>
+                    <div>
+                        <span class="stat-number">@Model.NewTasks</span>
+                        <span class="stat-label">New</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <h3><i class="fas fa-chart-line"></i> Overall Progress</h3>
+                <span class="progress-percentage-large">@Model.CompletionPercentage.ToString("F1")%</span>
+            </div>
+            <div class="progress-bar-large">
+                <div class="progress-fill" style="width: @Model.CompletionPercentage%">
+                    <span class="progress-text">@Model.CompletionPercentage.ToString("F0")%</span>
+                </div>
+            </div>
+            <div class="progress-details">
+                <span>@Model.CompletedTasks out of @Model.TotalTasks tasks completed</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tasks Section -->
+    @if (Model.RecentTasks.Any())
+    {
+        <div class="details-card">
+            <div class="card-header">
+                <h3><i class="fas fa-clipboard-list"></i> Recent Tasks</h3>
+                <a asp-controller="Tasks" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-sm btn-outline-primary">
+                    View All Tasks
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="tasks-list">
+                    @foreach (var task in Model.RecentTasks)
+                    {
+                        <div class="task-item">
+                            <div class="task-info">
+                                <h4>
+                                    <a asp-controller="Tasks" asp-action="Details" asp-route-id="@task.Id">
+                                        @task.Title
+                                    </a>
+                                </h4>
+                                <div class="task-badges-inline">
+                                    <span class="badge badge-@GetTaskStatusBadgeClass(task.Status)">@task.Status</span>
+                                    <span class="badge badge-@GetTaskPriorityBadgeClass(task.Priority)">@task.Priority</span>
+                                </div>
+                            </div>
+                            @if (task.DueDate.HasValue)
+                            {
+                                <div class="task-due-date">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Due: @task.DueDate.Value.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="details-card">
+            <div class="card-header">
+                <h3><i class="fas fa-clipboard-list"></i> Tasks</h3>
+                @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Developer"))
+                {
+                    <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus"></i> Create Task
+                    </a>
+                }
+            </div>
+            <div class="card-body">
+                <div class="empty-state-small">
+                    <i class="fas fa-clipboard"></i>
+                    <h4>No Tasks Yet</h4>
+                    <p>Start by creating your first task for this project</p>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Developer"))
+                    {
+                        <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create First Task
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Quick Actions -->
+    <div class="details-card">
+        <div class="card-header">
+            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+        </div>
+        <div class="card-body">
+            <div class="actions-grid">
+                @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Developer"))
+                {
+                    <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="action-btn">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Create New Task</span>
+                    </a>
+                }
+                <a asp-controller="Tasks" asp-action="Index" asp-route-projectId="@Model.Id" class="action-btn">
+                    <i class="fas fa-list"></i>
+                    <span>View All Tasks</span>
+                </a>
+                <a asp-controller="Reports" asp-action="ProjectProgress" asp-route-projectId="@Model.Id" class="action-btn">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Progress Report</span>
+                </a>
+                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="action-btn">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Project</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(TaskManagement.Core.Enums.ProjectStatus status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.ProjectStatus.Planning => "info",
+            TaskManagement.Core.Enums.ProjectStatus.Active => "success",
+            TaskManagement.Core.Enums.ProjectStatus.OnHold => "warning",
+            TaskManagement.Core.Enums.ProjectStatus.Completed => "primary",
+            TaskManagement.Core.Enums.ProjectStatus.Cancelled => "danger",
+            _ => "secondary"
+        };
+    }
+
+    string GetTaskStatusBadgeClass(TaskManagement.Core.Enums.TaskStatus status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.TaskStatus.New => "info",
+            TaskManagement.Core.Enums.TaskStatus.InProgress => "warning",
+            TaskManagement.Core.Enums.TaskStatus.OnHold => "secondary",
+            TaskManagement.Core.Enums.TaskStatus.InReview => "primary",
+            TaskManagement.Core.Enums.TaskStatus.Completed => "success",
+            TaskManagement.Core.Enums.TaskStatus.Cancelled => "danger",
+            _ => "secondary"
+        };
+    }
+
+    string GetTaskPriorityBadgeClass(TaskManagement.Core.Enums.TaskPriority priority)
+    {
+        return priority switch
+        {
+            TaskManagement.Core.Enums.TaskPriority.Low => "success",
+            TaskManagement.Core.Enums.TaskPriority.Medium => "info",
+            TaskManagement.Core.Enums.TaskPriority.High => "warning",
+            TaskManagement.Core.Enums.TaskPriority.Critical => "danger",
+            _ => "secondary"
+        };
+    }
+}

@@ -1,0 +1,390 @@
+﻿@model TaskManagement.Application.DTOs.Report.TaskStatisticsDto
+@{
+    ViewData["Title"] = "Task Statistics";
+}
+
+<link rel="stylesheet" href="~/css/TaskStatistics.css" />
+
+<div class="page-header">
+    <div class="header-content">
+        <div>
+            <h1>📈 Task Statistics</h1>
+            <p class="text-muted">Comprehensive task analytics and insights</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Overall Statistics -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="fas fa-tasks"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.TotalTasks</h3>
+            <p>Total Tasks</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.CompletedTasks</h3>
+            <p>Completed</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="fas fa-hourglass-half"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.InProgressTasks</h3>
+            <p>In Progress</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-info">
+        <div class="stat-icon">
+            <i class="fas fa-plus-circle"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.NewTasks</h3>
+            <p>New Tasks</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.OverdueTasks</h3>
+            <p>Overdue</p>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="metrics-section">
+    <div class="metric-box-large">
+        <i class="fas fa-percentage"></i>
+        <div>
+            <span class="metric-label">Completion Rate</span>
+            <span class="metric-value-large">@Model.CompletionRate.ToString("F1")%</span>
+        </div>
+    </div>
+
+    <div class="metric-box-large">
+        <i class="fas fa-clock"></i>
+        <div>
+            <span class="metric-label">Avg Completion Time</span>
+            <span class="metric-value-large">@Model.AverageCompletionTime.ToString("F1") days</span>
+        </div>
+    </div>
+</div>
+
+<!-- Status and Priority Distribution -->
+<div class="content-section">
+    <div class="row">
+        <!-- Status Breakdown -->
+        <div class="col-md-6">
+            <div class="details-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-pie"></i> Task Status Distribution</h3>
+                </div>
+                <div class="card-body">
+                    @if (Model.TasksByStatus.Any())
+                    {
+                        <div class="breakdown-list">
+                            @foreach (var statusGroup in Model.TasksByStatus.OrderByDescending(s => s.Count))
+                            {
+                                var percentage = Model.TotalTasks > 0 ? (statusGroup.Count * 100.0 / Model.TotalTasks) : 0;
+                                <div class="breakdown-row">
+                                    <div class="breakdown-info">
+                                        <span class="status-badge status-@statusGroup.Status.ToString().ToLower()">
+                                            @statusGroup.Status
+                                        </span>
+                                        <span class="breakdown-count">@statusGroup.Count</span>
+                                    </div>
+                                    <div class="breakdown-bar-section">
+                                        <div class="breakdown-bar-full">
+                                            <div class="breakdown-fill breakdown-fill-@statusGroup.Status.ToString().ToLower()"
+                                                 style="width: @percentage%">
+                                                <span class="bar-percentage">@percentage.ToString("F1")%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <i class="fas fa-inbox"></i>
+                            <p>No task status data available</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Distribution -->
+        <div class="col-md-6">
+            <div class="details-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-exclamation-circle"></i> Task Priority Distribution</h3>
+                </div>
+                <div class="card-body">
+                    @if (Model.TasksByPriority.Any())
+                    {
+                        <div class="breakdown-list">
+                            @foreach (var priorityGroup in Model.TasksByPriority.OrderByDescending(p => (int)p.Priority))
+                            {
+                                var percentage = Model.TotalTasks > 0 ? (priorityGroup.Count * 100.0 / Model.TotalTasks) : 0;
+                                <div class="breakdown-row">
+                                    <div class="breakdown-info">
+                                        <span class="priority-badge priority-@priorityGroup.Priority.ToString().ToLower()">
+                                            @priorityGroup.Priority
+                                        </span>
+                                        <span class="breakdown-count">@priorityGroup.Count</span>
+                                    </div>
+                                    <div class="breakdown-bar-section">
+                                        <div class="breakdown-bar-full">
+                                            <div class="breakdown-fill priority-fill-@priorityGroup.Priority.ToString().ToLower()"
+                                                 style="width: @percentage%">
+                                                <span class="bar-percentage">@percentage.ToString("F1")%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <i class="fas fa-inbox"></i>
+                            <p>No task priority data available</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tasks by Project -->
+@if (Model.TasksByProject.Any())
+{
+    <div class="details-card">
+        <div class="card-header">
+            <h3><i class="fas fa-project-diagram"></i> Tasks by Project</h3>
+        </div>
+        <div class="card-body">
+            <div class="project-stats-grid">
+                @foreach (var projectStats in Model.TasksByProject.OrderByDescending(p => p.TotalTasks).Take(10))
+                {
+                    var completionRate = projectStats.TotalTasks > 0 ? (projectStats.CompletedTasks * 100.0 / projectStats.TotalTasks) : 0;
+                    <div class="project-stat-card">
+                        <div class="project-stat-header">
+                            <h4>
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@projectStats.ProjectId">
+                                    @projectStats.ProjectName
+                                </a>
+                            </h4>
+                            <span class="completion-badge @(completionRate >= 75 ? "badge-success" : completionRate >= 50 ? "badge-info" : completionRate >= 25 ? "badge-warning" : "badge-danger")">
+                                @completionRate.ToString("F0")%
+                            </span>
+                        </div>
+                        <div class="project-stat-body">
+                            <div class="mini-stats">
+                                <div class="mini-stat">
+                                    <i class="fas fa-tasks"></i>
+                                    <span>@projectStats.TotalTasks</span>
+                                </div>
+                                <div class="mini-stat stat-success">
+                                    <i class="fas fa-check"></i>
+                                    <span>@projectStats.CompletedTasks</span>
+                                </div>
+                            </div>
+                            <div class="progress" style="height: 8px; margin-top: 10px;">
+                                <div class="progress-bar @(completionRate >= 75 ? "bg-success" : completionRate >= 50 ? "bg-info" : completionRate >= 25 ? "bg-warning" : "bg-danger")"
+                                     style="width: @completionRate%"></div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Daily Task Statistics -->
+@if (Model.DailyStats.Any())
+{
+    <div class="details-card">
+        <div class="card-header">
+            <h3><i class="fas fa-chart-line"></i> Daily Task Activity (Last 30 Days)</h3>
+        </div>
+        <div class="card-body">
+            <div class="daily-stats-container">
+                <div class="chart-container">
+                    <canvas id="dailyTasksChart"></canvas>
+                </div>
+                <div class="daily-stats-summary">
+                    <h4>Summary</h4>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">Total Created</span>
+                            <span class="summary-value">@Model.DailyStats.Sum(d => d.TasksCreated)</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Completed</span>
+                            <span class="summary-value text-success">@Model.DailyStats.Sum(d => d.TasksCompleted)</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Daily Avg (Created)</span>
+                            <span class="summary-value">@Model.DailyStats.Average(d => d.TasksCreated).ToString("F1")</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Daily Avg (Completed)</span>
+                            <span class="summary-value text-success">@Model.DailyStats.Average(d => d.TasksCompleted).ToString("F1")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Insights Section -->
+<div class="insights-grid">
+    @if (Model.CompletionRate >= 75)
+    {
+        <div class="insight-card insight-success">
+            <i class="fas fa-trophy"></i>
+            <div>
+                <h4>Excellent Performance</h4>
+                <p>@Model.CompletionRate.ToString("F0")% completion rate shows outstanding task management</p>
+            </div>
+        </div>
+    }
+    else if (Model.CompletionRate >= 50)
+    {
+        <div class="insight-card insight-info">
+            <i class="fas fa-thumbs-up"></i>
+            <div>
+                <h4>Good Progress</h4>
+                <p>@Model.CompletionRate.ToString("F0")% completion rate is on track</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="insight-card insight-warning">
+            <i class="fas fa-chart-line"></i>
+            <div>
+                <h4>Room for Improvement</h4>
+                <p>@Model.CompletionRate.ToString("F0")% completion rate could be improved</p>
+            </div>
+        </div>
+    }
+
+    @if (Model.OverdueTasks > 0)
+    {
+        <div class="insight-card insight-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <div>
+                <h4>Attention Needed</h4>
+                <p>@Model.OverdueTasks overdue task@(Model.OverdueTasks > 1 ? "s" : "") require immediate attention</p>
+            </div>
+        </div>
+    }
+
+    @if (Model.InProgressTasks > 0)
+    {
+        <div class="insight-card insight-warning">
+            <i class="fas fa-spinner"></i>
+            <div>
+                <h4>Active Work</h4>
+                <p>@Model.InProgressTasks task@(Model.InProgressTasks > 1 ? "s are" : " is") currently in progress</p>
+            </div>
+        </div>
+    }
+
+    @if (Model.NewTasks > 0)
+    {
+        <div class="insight-card insight-info">
+            <i class="fas fa-plus-circle"></i>
+            <div>
+                <h4>New Tasks</h4>
+                <p>@Model.NewTasks new task@(Model.NewTasks > 1 ? "s" : "") ready to be started</p>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @if (Model.DailyStats.Any())
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+        <script>
+            const dailyData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailyStats));
+
+            const ctx = document.getElementById('dailyTasksChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dailyData.map(d => new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                    datasets: [
+                        {
+                            label: 'Tasks Created',
+                            data: dailyData.map(d => d.tasksCreated),
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Tasks Completed',
+                            data: dailyData.map(d => d.tasksCompleted),
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+}

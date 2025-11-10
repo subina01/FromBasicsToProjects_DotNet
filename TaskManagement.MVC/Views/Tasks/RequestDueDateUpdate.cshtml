@@ -1,0 +1,135 @@
+﻿@model TaskManagement.MVC.ViewModels.Task.RequestDueDateUpdateViewModel
+@{
+    ViewData["Title"] = "Request Due Date Update";
+}
+
+<link rel="stylesheet" href="~/css/RequestDueDateUpdate.css" />
+
+<div class="page-header">
+    <h1>📅 Request Due Date Update</h1>
+    <p class="text-muted">Submit a request to update the task's due date</p>
+</div>
+
+<div class="form-container">
+    <form asp-action="RequestDueDateUpdate" method="post">
+        <input type="hidden" asp-for="TaskId" />
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <!-- Request Information -->
+        <div class="form-section">
+            <h3>📋 Request Details</h3>
+
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Important:</strong> Your request will be reviewed by an administrator.
+                    Please provide a clear justification for the due date change.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="RequestedDueDate" class="required">New Requested Due Date</label>
+                <input asp-for="RequestedDueDate" type="date" class="form-control" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="RequestedDueDate" class="text-danger"></span>
+                <small class="form-text text-muted">Select the new due date you're requesting</small>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Reason">Reason for Change</label>
+                <textarea asp-for="Reason" class="form-control" rows="5"
+                          placeholder="Please explain why you need to extend the due date...&#10;&#10;Examples:&#10;- Unexpected technical challenges&#10;- Additional requirements discovered&#10;- Dependencies on other tasks&#10;- Resource constraints"></textarea>
+                <span asp-validation-for="Reason" class="text-danger"></span>
+                <small class="form-text text-muted">Provide a detailed explanation (recommended)</small>
+            </div>
+        </div>
+
+        <!-- Guidelines Panel -->
+        <div class="guidelines-panel">
+            <div class="panel-header">
+                <i class="fas fa-lightbulb"></i>
+                <h4>Tips for a Successful Request</h4>
+            </div>
+            <div class="panel-body">
+                <div class="guideline-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Be Specific</strong>
+                        <p>Clearly state what caused the delay and why the new date is reasonable</p>
+                    </div>
+                </div>
+                <div class="guideline-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Provide Context</strong>
+                        <p>Include any blockers, dependencies, or unexpected issues</p>
+                    </div>
+                </div>
+                <div class="guideline-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Be Realistic</strong>
+                        <p>Request a date that allows adequate time to complete the task properly</p>
+                    </div>
+                </div>
+                <div class="guideline-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Early Request</strong>
+                        <p>Submit requests as soon as you identify potential delays</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Request Status Info -->
+        <div class="status-info-panel">
+            <h4><i class="fas fa-info-circle"></i> What Happens Next?</h4>
+            <ol class="status-steps">
+                <li>
+                    <span class="step-number">1</span>
+                    <div>
+                        <strong>Request Submitted</strong>
+                        <p>Your request will be sent to administrators for review</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-number">2</span>
+                    <div>
+                        <strong>Admin Review</strong>
+                        <p>An administrator will evaluate your request and reasoning</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-number">3</span>
+                    <div>
+                        <strong>Decision Made</strong>
+                        <p>You'll be notified whether your request is approved or rejected</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-number">4</span>
+                    <div>
+                        <strong>Due Date Updated</strong>
+                        <p>If approved, the task's due date will be automatically updated</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-paper-plane"></i> Submit Request
+            </button>
+            <a asp-action="Details" asp-route-id="@Model.TaskId" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script src="~/js/RequestDueDateUpdate.js"></script>
+}

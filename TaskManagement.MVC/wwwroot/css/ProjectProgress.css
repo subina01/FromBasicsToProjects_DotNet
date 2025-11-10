@@ -1,0 +1,368 @@
+﻿
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.project-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+    .project-card:hover {
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+        transform: translateY(-3px);
+    }
+
+    .project-card.project-overdue {
+        border-color: #dc3545;
+        background: linear-gradient(to bottom, #fff5f5 0%, white 100px);
+    }
+
+    .project-card.project-risk:not(.project-overdue) {
+        border-color: #ffc107;
+        background: linear-gradient(to bottom, #fffbf0 0%, white 100px);
+    }
+
+.project-header {
+    padding: 20px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+    .project-header h3 {
+        margin: 0 0 10px 0;
+        font-size: 1.3rem;
+    }
+
+        .project-header h3 a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+            .project-header h3 a:hover {
+                color: #667eea;
+            }
+
+.status-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+    .status-badges .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+.project-body {
+    padding: 20px;
+}
+
+/* Progress Section */
+.project-progress {
+    margin-bottom: 20px;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+    .progress-header span:first-child {
+        font-weight: 600;
+        color: #495057;
+    }
+
+.progress-percentage {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #667eea;
+}
+
+.progress {
+    height: 12px;
+    border-radius: 10px;
+    background: #e9ecef;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.6s ease;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.progress-bar-success {
+    background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+}
+
+.progress-bar-info {
+    background: linear-gradient(90deg, #17a2b8 0%, #20c997 100%);
+}
+
+.progress-bar-warning {
+    background: linear-gradient(90deg, #ffc107 0%, #fd7e14 100%);
+}
+
+.progress-bar-danger {
+    background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+}
+
+.progress-stats {
+    font-size: 0.85rem;
+    color: #6c757d;
+    text-align: center;
+}
+
+/* Timeline Section */
+.project-timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.timeline-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .timeline-item i {
+        color: #667eea;
+        font-size: 1.2rem;
+    }
+
+    .timeline-item > div {
+        display: flex;
+        flex-direction: column;
+    }
+
+.timeline-label {
+    font-size: 0.75rem;
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.timeline-value {
+    font-size: 0.9rem;
+    color: #333;
+    font-weight: 500;
+}
+
+/* Task Breakdown */
+.task-breakdown {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.breakdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.breakdown-badge {
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.breakdown-label {
+    font-size: 0.8rem;
+    color: #6c757d;
+    font-weight: 600;
+}
+
+/* Hours Section */
+.hours-section {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+    .hours-section h4 {
+        font-size: 0.95rem;
+        color: #495057;
+        margin: 0 0 12px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .hours-section h4 i {
+            color: #667eea;
+        }
+
+.hours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 15px;
+}
+
+.hours-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    background: white;
+    border-radius: 6px;
+}
+
+.hours-label {
+    font-size: 0.75rem;
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.hours-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #333;
+}
+
+/* Project Footer */
+.project-footer {
+    display: flex;
+    gap: 10px;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+    flex-wrap: wrap;
+}
+
+    .project-footer .btn {
+        flex: 1;
+        min-width: 120px;
+    }
+
+/* Stats Footer */
+.stats-footer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.stat-box {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+}
+
+    .stat-box:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-box i {
+        font-size: 2rem;
+        color: #667eea;
+    }
+
+    .stat-box > div {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-box strong {
+        font-size: 1.5rem;
+        color: #333;
+    }
+
+    .stat-box span {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-timeline {
+        grid-template-columns: 1fr;
+    }
+
+    .task-breakdown {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hours-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-footer {
+        flex-direction: column;
+    }
+
+        .project-footer .btn {
+            width: 100%;
+        }
+
+    .stats-footer {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #dee2e6;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        color: #495057;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 20px;
+    }

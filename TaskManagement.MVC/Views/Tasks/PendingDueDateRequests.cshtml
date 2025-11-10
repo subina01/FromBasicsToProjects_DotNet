@@ -1,0 +1,188 @@
+﻿@model IEnumerable<TaskManagement.Application.DTOs.Task.DueDateUpdateRequestDto>
+@{
+    ViewData["Title"] = "Pending Due Date Requests";
+}
+
+<link rel="stylesheet" href="~/css/Index.css" />
+
+<div class="page-header">
+    <div class="header-content">
+        <div>
+            <h1>⏰ Due Date Update Requests</h1>
+            <p class="text-muted">Review and approve/reject pending requests</p>
+        </div>
+        <div class="header-stats">
+            <span class="stat-badge">
+                <i class="fas fa-clock"></i>
+                @Model.Count() Pending
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="content-section">
+    @if (Model.Any())
+    {
+        <div class="requests-container">
+            @foreach (var request in Model.OrderBy(r => r.CreatedAt))
+            {
+                <div class="request-card">
+                    <div class="request-header">
+                        <div class="request-title">
+                            <h3>
+                                <a asp-action="Details" asp-route-id="@request.TaskId">
+                                    @request.TaskTitle
+                                </a>
+                            </h3>
+                            <span class="badge badge-warning">Pending Review</span>
+                        </div>
+                        <div class="request-meta">
+                            <span class="meta-info">
+                                <i class="fas fa-user"></i>
+                                Requested by: <strong>@request.RequestedByName</strong>
+                            </span>
+                            <span class="meta-info">
+                                <i class="fas fa-clock"></i>
+                                @request.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="request-body">
+                        <div class="date-comparison">
+                            <div class="date-box current-date">
+                                <i class="fas fa-calendar"></i>
+                                <div>
+                                    <span class="date-label">Current Due Date</span>
+                                    <span class="date-value">@request.CurrentDueDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                            <div class="arrow-icon">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                            <div class="date-box requested-date">
+                                <i class="fas fa-calendar-check"></i>
+                                <div>
+                                    <span class="date-label">Requested Due Date</span>
+                                    <span class="date-value">@request.RequestedDueDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="extension-info">
+                            @{
+                                var daysExtension = (request.RequestedDueDate - request.CurrentDueDate).Days;
+                            }
+                            <i class="fas fa-info-circle"></i>
+                            <span>Extension of <strong>@daysExtension days</strong> requested</span>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(request.Reason))
+                        {
+                            <div class="reason-section">
+                                <h4><i class="fas fa-comment"></i> Reason:</h4>
+                                <p>@request.Reason</p>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="request-footer">
+                        <div class="review-actions">
+                            <button type="button" class="btn btn-success" onclick="showReviewModal('@request.Id', '@request.TaskTitle', true)">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button type="button" class="btn btn-danger" onclick="showReviewModal('@request.Id', '@request.TaskTitle', false)">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                            <a asp-action="Details" asp-route-id="@request.TaskId" class="btn btn-outline-primary">
+                                <i class="fas fa-eye"></i> View Task
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h3>No Pending Requests</h3>
+            <p>All due date update requests have been reviewed</p>
+            <a asp-controller="Tasks" asp-action="Index" class="btn btn-primary">
+                <i class="fas fa-tasks"></i> View All Tasks
+            </a>
+        </div>
+    }
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="reviewForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="requestId" name="requestId" />
+                    <input type="hidden" id="approved" name="approved" />
+
+                    <div class="alert" id="modalAlert"></div>
+
+                    <div class="form-group">
+                        <label for="reviewNotes">Review Notes</label>
+                        <textarea id="reviewNotes" name="reviewNotes" class="form-control" rows="4"
+                                  placeholder="Add your comments about this decision (optional)..."></textarea>
+                        <small class="form-text text-muted">These notes will be visible to the requester</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn" id="modalSubmitBtn"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showReviewModal(requestId, taskTitle, approved) {
+            const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+            const form = document.getElementById('reviewForm');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalAlert = document.getElementById('modalAlert');
+            const submitBtn = document.getElementById('modalSubmitBtn');
+
+            // Set form action - Razor syntax works here
+            form.action = '@Url.Action("ReviewDueDateRequest", "Tasks")';
+
+            // Set hidden fields
+            document.getElementById('requestId').value = requestId;
+            document.getElementById('approved').value = approved;
+
+            // Clear review notes
+            document.getElementById('reviewNotes').value = '';
+
+            // Update modal content based on action
+            if (approved) {
+                modalTitle.textContent = '✅ Approve Request';
+                modalAlert.className = 'alert alert-success';
+                modalAlert.innerHTML = '<i class="fas fa-check-circle"></i> You are approving the due date update for: <strong>' + taskTitle + '</strong>';
+                submitBtn.className = 'btn btn-success';
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> Approve Request';
+            } else {
+                modalTitle.textContent = '❌ Reject Request';
+                modalAlert.className = 'alert alert-danger';
+                modalAlert.innerHTML = '<i class="fas fa-times-circle"></i> You are rejecting the due date update for: <strong>' + taskTitle + '</strong>';
+                submitBtn.className = 'btn btn-danger';
+                submitBtn.innerHTML = '<i class="fas fa-times"></i> Reject Request';
+            }
+
+            modal.show();
+        }
+    </script>
+}
+

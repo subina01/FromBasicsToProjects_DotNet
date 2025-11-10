@@ -1,0 +1,134 @@
+﻿@model TaskManagement.MVC.ViewModels.Task.TaskCreateEditViewModel
+@{
+    var isEdit = ViewData["IsEdit"] as bool? ?? false;
+    ViewData["Title"] = isEdit ? "Edit Task" : "Create New Task";
+}
+
+<link rel="stylesheet" href="~/css/Create.css" />
+
+<div class="page-header">
+    <h1>✓ @(isEdit ? "Edit Task" : "Create New Task")</h1>
+    <p class="text-muted">
+        @(isEdit ? "Update task information" : "Add a new task to your project")
+    </p>
+</div>
+
+<div class="form-container">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="TaskId" />
+        }
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <!-- Task Information Section -->
+        <div class="form-section">
+            <h3>📝 Task Information</h3>
+
+            <div class="form-group">
+                <label asp-for="Title" class="required">Task Title</label>
+                <input asp-for="Title" class="form-control" placeholder="Enter task title" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe the task details..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ProjectId" class="required">Project</label>
+                <select asp-for="ProjectId" class="form-control" asp-items="ViewBag.Projects">
+                    <option value="">Select a project</option>
+                </select>
+                <span asp-validation-for="ProjectId" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label asp-for="Status" class="required">Status</label>
+                    <select asp-for="Status" class="form-control" asp-items="ViewBag.StatusList">
+                        <option value="">Select status</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label asp-for="Priority" class="required">Priority</label>
+                    <select asp-for="Priority" class="form-control" asp-items="ViewBag.PriorityList">
+                        <option value="">Select priority</option>
+                    </select>
+                    <span asp-validation-for="Priority" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DueDate">Due Date</label>
+                @if (isEdit)
+                {
+                    <input asp-for="DueDate" type="date" class="form-control" disabled />
+                    <input type="hidden" asp-for="DueDate" />
+                    <small class="form-text text-muted">
+                        <i class="fas fa-info-circle"></i> Due date cannot be changed directly.
+                        <a asp-controller="Tasks" asp-action="RequestDueDateUpdate" asp-route-id="@Model.TaskId" class="text-primary">
+                            <strong>Request a change</strong>
+                        </a> to update the due date.
+                    </small>
+                }
+                else
+                {
+                    <input asp-for="DueDate" type="date" class="form-control" />
+                }
+                <span asp-validation-for="DueDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Tags">Tags</label>
+                <select asp-for="Tags" class="form-control" asp-items="ViewBag.TagsList">
+                    <option value="">Select tag (optional)</option>
+                </select>
+                <span asp-validation-for="Tags" class="text-danger"></span>
+            </div>
+        </div>
+
+        @if (isEdit)
+        {
+            <!-- Progress Section - Only for Edit -->
+            <div class="form-section">
+                <h3>📊 Progress Tracking</h3>
+
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label asp-for="ActualHours">Actual Hours</label>
+                        <input asp-for="ActualHours" type="number" step="0.5" class="form-control" placeholder="0.0" />
+                        <span asp-validation-for="ActualHours" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                        <label asp-for="ProgressPercentage">Progress (%)</label>
+                        <input asp-for="ProgressPercentage" type="number" min="0" max="100" class="form-control" placeholder="0" />
+                        <span asp-validation-for="ProgressPercentage" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> @(isEdit ? "Update Task" : "Create Task")
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

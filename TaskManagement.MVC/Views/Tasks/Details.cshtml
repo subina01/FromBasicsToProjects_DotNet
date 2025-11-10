@@ -1,0 +1,311 @@
+﻿@model TaskManagement.Application.DTOs.Task.TaskDetailsDto
+@{
+    ViewData["Title"] = "Task Details";
+}
+
+<link rel="stylesheet" href="~/css/Details.css" />
+
+<div class="details-container">
+    <div class="details-header">
+        <div class="header-left">
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Tasks
+            </a>
+        </div>
+        <div class="header-right">
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this task?');">
+                    <button type="submit" class="btn btn-sm btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="task-main-info">
+        <div class="task-title-section">
+            <h1>@Model.Title</h1>
+            <div class="task-badges">
+                <span class="badge badge-@GetStatusBadgeClass(Model.Status)">@Model.Status</span>
+                <span class="badge badge-@GetPriorityBadgeClass(Model.Priority)">@Model.Priority</span>
+                @if (Model.IsOverdue)
+                {
+                    <span class="badge badge-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Overdue
+                    </span>
+                }
+            </div>
+        </div>
+
+        <div class="task-meta-grid">
+            <div class="meta-card">
+                <i class="fas fa-folder"></i>
+                <div class="meta-content">
+                    <span class="meta-label">Project</span>
+                    <span class="meta-value">
+                        <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId">
+                            @Model.ProjectName
+                        </a>
+                    </span>
+                </div>
+            </div>
+
+            <div class="meta-card">
+                <i class="fas fa-user"></i>
+                <div class="meta-content">
+                    <span class="meta-label">Created By</span>
+                    <span class="meta-value">@Model.CreatedByName</span>
+                </div>
+            </div>
+
+            @if (Model.DueDate.HasValue)
+            {
+                <div class="meta-card">
+                    <i class="fas fa-calendar"></i>
+                    <div class="meta-content">
+                        <span class="meta-label">Due Date</span>
+                        <span class="meta-value">@Model.DueDate.Value.ToString("MMM dd, yyyy")</span>
+                    </div>
+                </div>
+            }
+
+            <div class="meta-card">
+                <i class="fas fa-clock"></i>
+                <div class="meta-content">
+                    <span class="meta-label">Days Remaining</span>
+                    <span class="meta-value @(Model.DaysRemaining < 0 ? "text-danger" : "")">
+                        @Math.Abs(Model.DaysRemaining) days @(Model.DaysRemaining < 0 ? "overdue" : "left")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <div class="task-description-section">
+                <h3><i class="fas fa-align-left"></i> Description</h3>
+                <p>@Model.Description</p>
+            </div>
+        }
+
+        <div class="task-progress-section">
+            <div class="progress-info-row">
+                <div class="progress-stat">
+                    <span class="stat-label">Progress</span>
+                    <span class="stat-value">@Model.ProgressPercentage%</span>
+                </div>
+                <div class="progress-stat">
+                    <span class="stat-label">Estimated Hours</span>
+                    <span class="stat-value">@(Model.EstimatedHours?.ToString("F1") ?? "N/A")</span>
+                </div>
+                <div class="progress-stat">
+                    <span class="stat-label">Actual Hours</span>
+                    <span class="stat-value">@(Model.ActualHours?.ToString("F1") ?? "0")</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" style="width: @Model.ProgressPercentage%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="details-content-grid">
+        <!-- Assignments Section -->
+        <div class="details-card">
+            <div class="card-header">
+                <h3><i class="fas fa-users"></i> Assignments</h3>
+                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                {
+                    <a asp-action="AssignTask" asp-route-id="@Model.Id" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus"></i> Assign User
+                    </a>
+                }
+            </div>
+            <div class="card-body">
+                @if (Model.Assignments.Any())
+                {
+                    <div class="assignments-list">
+                        @foreach (var assignment in Model.Assignments)
+                        {
+                            <div class="assignment-item @(assignment.IsCompleted ? "completed" : "")">
+                                <div class="assignment-info">
+                                    <div class="assignment-user">
+                                        <i class="fas fa-user-circle"></i>
+                                        <span>@assignment.UserName</span>
+                                    </div>
+                                    <small class="text-muted">
+                                        Assigned: @assignment.AssignedDate.ToString("MMM dd, yyyy")
+                                    </small>
+                                    @if (assignment.IsCompleted)
+                                    {
+                                        <small class="text-success">
+                                            <i class="fas fa-check"></i> Completed: @assignment.CompletedDate?.ToString("MMM dd, yyyy")
+                                        </small>
+                                    }
+                                    @if (!string.IsNullOrEmpty(assignment.Notes))
+                                    {
+                                        <p class="assignment-notes">@assignment.Notes</p>
+                                    }
+                                </div>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                                {
+                                    <form asp-action="UnassignTask" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this assignment?');">
+                                        <input type="hidden" name="assignmentId" value="@assignment.Id" />
+                                        <input type="hidden" name="taskId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state-small">
+                        <i class="fas fa-user-slash"></i>
+                        <p>No assignments yet</p>
+                    </div>
+                }
+            </div>
+        </div>
+        </div>
+
+        <!-- Actions Section -->
+        <div class="details-card">
+            <div class="card-header">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div class="actions-list">
+                    <a asp-action="RequestDueDateUpdate" asp-route-id="@Model.Id" class="action-btn">
+                        <i class="fas fa-calendar-alt"></i>
+                        Request Due Date Update
+                    </a>
+
+                    <a asp-action="GetDueDateRequestsByTask" asp-route-taskId="@Model.Id" class="action-btn">
+                        <i class="fas fa-history"></i>
+                        View Due Date Requests
+                    </a>
+
+                    @if (Model.Assignments.Any(a => !a.IsCompleted))
+                    {
+                        <form asp-action="CompleteAssignment" asp-route-assignmentId="@Model.Assignments.FirstOrDefault(a => !a.IsCompleted)?.Id" method="post">
+                            <button type="submit" class="action-btn action-btn-success">
+                                <i class="fas fa-check-circle"></i>
+                                Mark Assignment Complete
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="details-card comments-section">
+        <div class="card-header">
+            <h3><i class="fas fa-comments"></i> Comments (@Model.Comments.Count)</h3>
+        </div>
+        <div class="card-body">
+            <!-- Add Comment Form -->
+            <form asp-action="AddComment" asp-route-taskId="@Model.Id" method="post" class="comment-form">
+                <div class="form-group">
+                    <textarea name="comment" class="form-control" rows="3" placeholder="Add a comment..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Post Comment
+                </button>
+            </form>
+
+            <!-- Comments List -->
+            @if (Model.Comments.Any())
+            {
+                <div class="comments-list">
+                    @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                    {
+                        <div class="comment-item">
+                            <div class="comment-header">
+                                <div class="comment-author">
+                                    <i class="fas fa-user-circle"></i>
+                                    <strong>@comment.UserName</strong>
+                                </div>
+                                <span class="comment-date">@comment.CreatedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                            </div>
+                            <div class="comment-body">
+                                <p>@comment.Comment</p>
+                            </div>
+
+                            @if (comment.Replies.Any())
+                            {
+                                <div class="comment-replies">
+                                    @foreach (var reply in comment.Replies)
+                                    {
+                                        <div class="comment-item comment-reply">
+                                            <div class="comment-header">
+                                                <div class="comment-author">
+                                                    <i class="fas fa-reply"></i>
+                                                    <strong>@reply.UserName</strong>
+                                                </div>
+                                                <span class="comment-date">@reply.CreatedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                                            </div>
+                                            <div class="comment-body">
+                                                <p>@reply.Comment</p>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state-small">
+                    <i class="fas fa-comment-slash"></i>
+                    <p>No comments yet. Be the first to comment!</p>
+                </div>
+            }
+        </div>
+    </div>
+
+@functions {
+    string GetStatusBadgeClass(TaskManagement.Core.Enums.TaskStatus status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.TaskStatus.New => "info",
+            TaskManagement.Core.Enums.TaskStatus.InProgress => "warning",
+            TaskManagement.Core.Enums.TaskStatus.OnHold => "secondary",
+            TaskManagement.Core.Enums.TaskStatus.InReview => "primary",
+            TaskManagement.Core.Enums.TaskStatus.Completed => "success",
+            TaskManagement.Core.Enums.TaskStatus.Cancelled => "danger",
+            _ => "secondary"
+        };
+    }
+
+    string GetPriorityBadgeClass(TaskManagement.Core.Enums.TaskPriority priority)
+    {
+        return priority switch
+        {
+            TaskManagement.Core.Enums.TaskPriority.Low => "success",
+            TaskManagement.Core.Enums.TaskPriority.Medium => "info",
+            TaskManagement.Core.Enums.TaskPriority.High => "warning",
+            TaskManagement.Core.Enums.TaskPriority.Critical => "danger",
+            _ => "secondary"
+        };
+    }
+}

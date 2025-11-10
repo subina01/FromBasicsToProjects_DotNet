@@ -1,0 +1,50 @@
+﻿.delete-container {
+    max-width: 500px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: #fff;
+    border: 1px solid #e0d9d1;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+    .delete-container h2 {
+        color: #c94b4b;
+        margin-bottom: 1rem;
+    }
+
+    .delete-container p {
+        margin-bottom: 0.5rem;
+    }
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-danger {
+    background-color: #c94b4b;
+    color: white;
+}
+
+    .btn-danger:hover {
+        background-color: #a23939;
+    }
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+}

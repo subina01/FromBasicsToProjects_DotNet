@@ -1,0 +1,173 @@
+﻿@model IEnumerable<TaskManagement.Application.DTOs.Project.ProjectDto>
+@{
+    ViewData["Title"] = "My Projects";
+}
+
+<link rel="stylesheet" href="~/css/Index.css" />
+
+<div class="page-header">
+    <div class="header-content">
+        <div>
+            <h1>📁 My Projects</h1>
+            <p class="text-muted">Projects you're involved in</p>
+        </div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Project
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="stats-footer" style="margin-bottom: 30px;">
+    <div class="stat-box">
+        <i class="fas fa-folder-open"></i>
+        <div>
+            <strong>@Model.Count()</strong>
+            <span>Total Projects</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-play-circle"></i>
+        <div>
+            <strong>@Model.Count(p => p.Status == TaskManagement.Core.Enums.ProjectStatus.Active)</strong>
+            <span>Active</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-check-circle"></i>
+        <div>
+            <strong>@Model.Count(p => p.Status == TaskManagement.Core.Enums.ProjectStatus.Completed)</strong>
+            <span>Completed</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div>
+            <strong>@Model.Count(p => p.IsOverdue)</strong>
+            <span>Overdue</span>
+        </div>
+    </div>
+</div>
+
+<!-- Projects Grid -->
+<div class="content-section">
+    @if (Model.Any())
+    {
+        <div class="projects-grid">
+            @foreach (var project in Model.OrderByDescending(p => p.CreatedAt))
+            {
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3>
+                            <a asp-action="Details" asp-route-id="@project.Id">@project.Name</a>
+                        </h3>
+                        <span class="badge badge-@GetStatusBadgeClass(project.Status)">
+                            @project.Status
+                        </span>
+                    </div>
+
+                    <div class="project-body">
+                        @if (!string.IsNullOrEmpty(project.Description))
+                        {
+                            <p class="project-description">@project.Description</p>
+                        }
+
+                        <div class="project-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>@project.StartDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            @if (project.EndDate.HasValue)
+                            {
+                                <div class="meta-item">
+                                    <i class="fas fa-flag-checkered"></i>
+                                    <span>@project.EndDate.Value.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(project.ClientName))
+                            {
+                                <div class="meta-item">
+                                    <i class="fas fa-briefcase"></i>
+                                    <span>@project.ClientName</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="project-progress">
+                            <div class="progress-header">
+                                <span>Progress</span>
+                                <span class="progress-percentage">@project.CompletionPercentage.ToString("F0")%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: @project.CompletionPercentage%"></div>
+                            </div>
+                            <div class="progress-stats">
+                                <span>@project.CompletedTasks / @project.TotalTasks tasks</span>
+                            </div>
+                        </div>
+
+                        @if (project.IsOverdue)
+                        {
+                            <div class="alert alert-warning" style="margin-top: 15px;">
+                                <i class="fas fa-exclamation-triangle"></i> Overdue
+                            </div>
+                        }
+                    </div>
+
+                    <div class="project-footer">
+                        <a asp-action="Details" asp-route-id="@project.Id" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@project.Id" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        }
+                        <a asp-controller="Tasks" asp-action="Index" asp-route-projectId="@project.Id" class="btn btn-sm btn-outline-info">
+                            <i class="fas fa-tasks"></i> Tasks
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <h3>No Projects Found</h3>
+            <p>You're not involved in any projects yet</p>
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Project
+                </a>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-list"></i> View All Projects
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@functions {
+    string GetStatusBadgeClass(TaskManagement.Core.Enums.ProjectStatus status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.ProjectStatus.Planning => "info",
+            TaskManagement.Core.Enums.ProjectStatus.Active => "success",
+            TaskManagement.Core.Enums.ProjectStatus.OnHold => "warning",
+            TaskManagement.Core.Enums.ProjectStatus.Completed => "primary",
+            TaskManagement.Core.Enums.ProjectStatus.Cancelled => "danger",
+            _ => "secondary"
+        };
+    }
+}

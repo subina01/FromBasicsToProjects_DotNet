@@ -1,0 +1,260 @@
+﻿@model TaskManagement.MVC.ViewModels.Task.TaskIndexViewModel
+@{
+    ViewData["Title"] = "Tasks";
+}
+
+<link rel="stylesheet" href="~/css/TaskIndex.css" />
+
+<div class="page-header">
+    <div class="header-content">
+        <div>
+            <h1>✓ Tasks</h1>
+            <p class="text-muted">Manage all your tasks efficiently</p>
+        </div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Developer"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Task
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <form method="get" asp-action="Index" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-item">
+                <input type="text" name="SearchTerm" value="@Model.FilterParams.SearchTerm" class="form-control" placeholder="Search tasks..." />
+            </div>
+            <div class="filter-item">
+                <select name="ProjectId" class="form-control" asp-items="ViewBag.Projects">
+                    <option value="">All Projects</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <select name="Status" class="form-control" asp-items="ViewBag.StatusList">
+                    <option value="">All Statuses</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <select name="Priority" class="form-control" asp-items="ViewBag.PriorityList">
+                    <option value="">All Priorities</option>
+                </select>
+            </div>
+            <div class="filter-buttons">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Filter
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Reset
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tasks Grid -->
+<div class="content-section">
+    @if (Model.Tasks.Any())
+    {
+        <div class="tasks-grid">
+            @foreach (var task in Model.Tasks)
+            {
+                <div class="task-card">
+                    <div class="task-card-header">
+                        <div class="task-title">
+                            <h3>
+                                <a asp-action="Details" asp-route-id="@task.Id">@task.Title</a>
+                            </h3>
+                        </div>
+                        <div class="task-badges">
+                            <span class="badge badge-@GetStatusBadgeClass(task.Status)">
+                                @task.Status
+                            </span>
+                            <span class="badge badge-@GetPriorityBadgeClass(task.Priority)">
+                                @task.Priority
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="task-card-body">
+                        @if (!string.IsNullOrEmpty(task.Description))
+                        {
+                            <p class="task-description">@task.Description</p>
+                        }
+
+                        <div class="task-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-folder"></i>
+                                <span>Project</span>
+                            </div>
+                            @if (task.DueDate.HasValue)
+                            {
+                                <div class="meta-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>@task.DueDate.Value.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            }
+                            <div class="meta-item">
+                                <i class="fas fa-user"></i>
+                                <span>@(task.IsAssigned ? "Assigned" : "Unassigned")</span>
+                            </div>
+                        </div>
+
+                        @if (task.ProgressPercentage.HasValue)
+                        {
+                            <div class="task-progress">
+                                <div class="progress-header">
+                                    <span>Progress</span>
+                                    <span class="progress-percentage">@task.ProgressPercentage%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: @task.ProgressPercentage%"></div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (task.IsOverdue)
+                        {
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Overdue by @Math.Abs(task.DaysRemaining) days
+                            </div>
+                        }
+                        else if (task.DaysRemaining >= 0 && task.DaysRemaining <= 3)
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-clock"></i> Due in @task.DaysRemaining days
+                            </div>
+                        }
+                    </div>
+
+                    <div class="task-card-footer">
+                        <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                        {
+                            @if (!task.IsAssigned)
+                            {
+                                <a asp-action="AssignTask" asp-route-id="@task.Id" class="btn btn-sm btn-outline-success">
+                                    <i class="fas fa-user-plus"></i> Assign
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pagination-nav">
+                <ul class="pagination">
+                    @if (Model.PageNumber > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-pageSize="@Model.PageSize">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                    }
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@i" asp-route-pageSize="@Model.PageSize">@i</a>
+                        </li>
+                    }
+
+                    @if (Model.PageNumber < Model.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-pageSize="@Model.PageSize">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No Tasks Found</h3>
+            <p>Start by creating your first task</p>
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Developer"))
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Task
+                </a>
+            }
+        </div>
+    }
+</div>
+
+<!-- Quick Stats -->
+<div class="stats-footer">
+    <div class="stat-box">
+        <i class="fas fa-tasks"></i>
+        <div>
+            <strong>@Model.TotalCount</strong>
+            <span>Total Tasks</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-clipboard-check"></i>
+        <div>
+            <strong>@Model.Tasks.Count(t => t.Status == TaskManagement.Core.Enums.TaskStatus.Completed)</strong>
+            <span>Completed</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-hourglass-half"></i>
+        <div>
+            <strong>@Model.Tasks.Count(t => t.Status == TaskManagement.Core.Enums.TaskStatus.InProgress)</strong>
+            <span>In Progress</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-exclamation-circle"></i>
+        <div>
+            <strong>@Model.Tasks.Count(t => t.IsOverdue)</strong>
+            <span>Overdue</span>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(TaskManagement.Core.Enums.TaskStatus status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.TaskStatus.New => "info",
+            TaskManagement.Core.Enums.TaskStatus.InProgress => "warning",
+            TaskManagement.Core.Enums.TaskStatus.OnHold => "secondary",
+            TaskManagement.Core.Enums.TaskStatus.InReview => "primary",
+            TaskManagement.Core.Enums.TaskStatus.Completed => "success",
+            TaskManagement.Core.Enums.TaskStatus.Cancelled => "danger",
+            _ => "secondary"
+        };
+    }
+
+    string GetPriorityBadgeClass(TaskManagement.Core.Enums.TaskPriority priority)
+    {
+        return priority switch
+        {
+            TaskManagement.Core.Enums.TaskPriority.Low => "success",
+            TaskManagement.Core.Enums.TaskPriority.Medium => "info",
+            TaskManagement.Core.Enums.TaskPriority.High => "warning",
+            TaskManagement.Core.Enums.TaskPriority.Critical => "danger",
+            _ => "secondary"
+        };
+    }
+}

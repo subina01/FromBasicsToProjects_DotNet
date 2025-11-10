@@ -1,0 +1,292 @@
+﻿@model TaskManagement.Application.DTOs.Report.UserProductivityDto
+@{
+    ViewData["Title"] = "User Productivity Report";
+}
+
+<link rel="stylesheet" href="~/css/UserProductivity.css" />
+
+<div class="details-container">
+    <div class="details-header">
+        <div class="header-left">
+            <a asp-action="TeamProductivity" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Team Report
+            </a>
+        </div>
+    </div>
+
+    <!-- User Profile Header -->
+    <div class="user-profile-header">
+        <div class="user-avatar-xlarge">
+            <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="user-profile-info">
+            <h1>@Model.UserName</h1>
+            <p class="user-email">@Model.Email</p>
+            <span class="badge badge-@GetRoleBadgeClass(Model.Role) badge-large">@Model.Role</span>
+        </div>
+        <div class="completion-score">
+            <div class="score-circle">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" stroke="#e9ecef" stroke-width="8" fill="none" />
+                    <circle cx="50" cy="50" r="40"
+                            stroke="url(#gradient)"
+                            stroke-width="8"
+                            fill="none"
+                            stroke-dasharray="251.2"
+                            stroke-dashoffset="@((1 - (Model.CompletionRate / 100m)) * 251.2m)"
+                            stroke-linecap="round"
+                            transform="rotate(-90 50 50)" />
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="score-text">
+                    <span class="percentage">@Model.CompletionRate.ToString("F1")%</span>
+                    <span class="label">Completion Rate</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="metrics-grid">
+        <div class="metric-card metric-primary">
+            <div class="metric-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="metric-content">
+                <h3>@Model.TotalAssignedTasks</h3>
+                <p>Total Assigned Tasks</p>
+            </div>
+        </div>
+
+        <div class="metric-card metric-success">
+            <div class="metric-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="metric-content">
+                <h3>@Model.CompletedTasks</h3>
+                <p>Completed Tasks</p>
+            </div>
+        </div>
+
+        <div class="metric-card metric-warning">
+            <div class="metric-icon">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="metric-content">
+                <h3>@Model.InProgressTasks</h3>
+                <p>In Progress</p>
+            </div>
+        </div>
+
+        <div class="metric-card metric-danger">
+            <div class="metric-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="metric-content">
+                <h3>@Model.OverdueTasks</h3>
+                <p>Overdue Tasks</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="details-card">
+        <div class="card-header">
+            <h3><i class="fas fa-chart-line"></i> Performance Metrics</h3>
+        </div>
+        <div class="card-body">
+            <div class="performance-grid">
+                <div class="performance-item">
+                    <div class="performance-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="performance-details">
+                        <span class="performance-label">Average Completion Time</span>
+                        <span class="performance-value">@Model.AverageCompletionTime.ToString("F1") days</span>
+                        <span class="performance-note">Per task average</span>
+                    </div>
+                </div>
+
+                <div class="performance-item">
+                    <div class="performance-icon">
+                        <i class="fas fa-business-time"></i>
+                    </div>
+                    <div class="performance-details">
+                        <span class="performance-label">Total Hours Worked</span>
+                        <span class="performance-value">@Model.TotalHoursWorked.ToString("F1") hours</span>
+                        <span class="performance-note">Logged work hours</span>
+                    </div>
+                </div>
+
+                <div class="performance-item">
+                    <div class="performance-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="performance-details">
+                        <span class="performance-label">Projects Involved</span>
+                        <span class="performance-value">@Model.ProjectsInvolved projects</span>
+                        <span class="performance-note">Active collaborations</span>
+                    </div>
+                </div>
+
+                @if (Model.LastActivityDate.HasValue)
+                {
+                    <div class="performance-item">
+                        <div class="performance-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="performance-details">
+                            <span class="performance-label">Last Activity</span>
+                            <span class="performance-value">@Model.LastActivityDate.Value.ToString("MMM dd, yyyy")</span>
+                            <span class="performance-note">Most recent update</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Breakdown -->
+    <div class="details-card">
+        <div class="card-header">
+            <h3><i class="fas fa-tasks"></i> Task Status Breakdown</h3>
+        </div>
+        <div class="card-body">
+            @if (Model.TaskBreakdown.Any())
+            {
+                <div class="breakdown-visualization">
+                    @foreach (var breakdown in Model.TaskBreakdown.OrderByDescending(b => b.Count))
+                    {
+                        var percentage = Model.TotalAssignedTasks > 0 ? (breakdown.Count * 100.0 / Model.TotalAssignedTasks) : 0;
+                        <div class="breakdown-row">
+                            <div class="breakdown-info">
+                                <span class="status-badge status-@breakdown.Status.ToString().ToLower()">
+                                    @breakdown.Status
+                                </span>
+                                <span class="breakdown-count-large">@breakdown.Count tasks</span>
+                            </div>
+                            <div class="breakdown-bar-section">
+                                <div class="breakdown-bar-full">
+                                    <div class="breakdown-fill breakdown-fill-@breakdown.Status.ToString().ToLower()"
+                                         style="width: @percentage%">
+                                        <span class="bar-percentage">@percentage.ToString("F1")%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state-small">
+                    <i class="fas fa-inbox"></i>
+                    <p>No task data available</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Productivity Insights -->
+    <div class="insights-grid">
+        <div class="insight-card insight-success">
+            <i class="fas fa-trophy"></i>
+            <div>
+                <h4>Strong Performance</h4>
+                <p>@Model.CompletionRate.ToString("F0")% completion rate @(Model.CompletionRate >= 75 ? "exceeds" : "meets") expectations</p>
+            </div>
+        </div>
+
+        @if (Model.OverdueTasks > 0)
+        {
+            <div class="insight-card insight-warning">
+                <i class="fas fa-exclamation-circle"></i>
+                <div>
+                    <h4>Attention Needed</h4>
+                    <p>@Model.OverdueTasks overdue task@(Model.OverdueTasks > 1 ? "s" : "") require immediate attention</p>
+                </div>
+            </div>
+        }
+
+        @if (Model.InProgressTasks > 0)
+        {
+            <div class="insight-card insight-info">
+                <i class="fas fa-spinner"></i>
+                <div>
+                    <h4>Active Work</h4>
+                    <p>Currently working on @Model.InProgressTasks task@(Model.InProgressTasks > 1 ? "s" : "")</p>
+                </div>
+            </div>
+        }
+
+        @if (Model.TotalHoursWorked > 0)
+        {
+            var avgHoursPerTask = Model.CompletedTasks > 0 ? Model.TotalHoursWorked / Model.CompletedTasks : 0;
+            <div class="insight-card insight-primary">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <h4>Time Efficiency</h4>
+                    <p>Average @avgHoursPerTask.ToString("F1") hours per completed task</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Summary Section -->
+    <div class="summary-section">
+        <h3><i class="fas fa-clipboard-check"></i> Performance Summary</h3>
+        <div class="summary-content">
+            <p>
+                <strong>@Model.UserName</strong> has been assigned <strong>@Model.TotalAssignedTasks tasks</strong>
+                and has successfully completed <strong>@Model.CompletedTasks</strong> of them,
+                achieving a completion rate of <strong>@Model.CompletionRate.ToString("F1")%</strong>.
+            </p>
+
+            @if (Model.InProgressTasks > 0)
+            {
+                <p>
+                    Currently, there @(Model.InProgressTasks == 1 ? "is" : "are") <strong>@Model.InProgressTasks task@(Model.InProgressTasks > 1 ? "s" : "")</strong>
+                    in progress across <strong>@Model.ProjectsInvolved project@(Model.ProjectsInvolved > 1 ? "s" : "")</strong>.
+                </p>
+            }
+
+            @if (Model.TotalHoursWorked > 0)
+            {
+                <p>
+                    Total logged work time amounts to <strong>@Model.TotalHoursWorked.ToString("F1") hours</strong>,
+                    with an average completion time of <strong>@Model.AverageCompletionTime.ToString("F1") days</strong> per task.
+                </p>
+            }
+
+            @if (Model.OverdueTasks > 0)
+            {
+                <p class="text-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Action Required:</strong> There @(Model.OverdueTasks == 1 ? "is" : "are")
+                    <strong>@Model.OverdueTasks overdue task@(Model.OverdueTasks > 1 ? "s" : "")</strong> that need immediate attention.
+                </p>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetRoleBadgeClass(TaskManagement.Core.Enums.UserRole role)
+    {
+        return role switch
+        {
+            TaskManagement.Core.Enums.UserRole.Admin => "danger",
+            TaskManagement.Core.Enums.UserRole.Manager => "warning",
+            TaskManagement.Core.Enums.UserRole.Developer => "primary",
+            TaskManagement.Core.Enums.UserRole.Viewer => "secondary",
+            _ => "secondary"
+        };
+    }
+}
+
+   

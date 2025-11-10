@@ -1,0 +1,198 @@
+﻿@model IEnumerable<TaskManagement.Application.DTOs.Report.UserProductivityDto>
+@{
+    ViewData["Title"] = "Team Productivity";
+}
+
+<link rel="stylesheet" href="~/css/TeamProductivity.css" />
+
+<div class="page-header">
+    <div class="header-content">
+        <div>
+            <h1>📊 Team Productivity Report</h1>
+            <p class="text-muted">Overview of team member performance</p>
+        </div>
+    </div>
+</div>
+
+<!-- Team Overview Stats -->
+<div class="stats-footer" style="margin-bottom: 30px;">
+    <div class="stat-box">
+        <i class="fas fa-users"></i>
+        <div>
+            <strong>@Model.Count()</strong>
+            <span>Team Members</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-tasks"></i>
+        <div>
+            <strong>@Model.Sum(u => u.TotalAssignedTasks)</strong>
+            <span>Total Tasks</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-check-circle"></i>
+        <div>
+            <strong>@Model.Sum(u => u.CompletedTasks)</strong>
+            <span>Completed</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-percentage"></i>
+        <div>
+            <strong>@(Model.Any() ? Model.Average(u => u.CompletionRate).ToString("F1") : "0")%</strong>
+            <span>Avg Completion</span>
+        </div>
+    </div>
+</div>
+
+<!-- Team Members Productivity -->
+<div class="content-section">
+    @if (Model.Any())
+    {
+        <div class="productivity-container">
+            @foreach (var user in Model.OrderByDescending(u => u.CompletionRate))
+            {
+                <div class="productivity-card">
+                    <div class="productivity-header">
+                        <div class="user-info-section">
+                            <div class="user-avatar-large">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div class="user-details">
+                                <h3>@user.UserName</h3>
+                                <p class="user-email">@user.Email</p>
+                                <span class="badge badge-@GetRoleBadgeClass(user.Role)">@user.Role</span>
+                            </div>
+                        </div>
+                        <div class="completion-badge">
+                            <div class="completion-circle-small">
+                                <span class="percentage">@user.CompletionRate.ToString("F0")%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="productivity-body">
+                        <!-- Task Statistics -->
+                        <div class="stats-row">
+                            <div class="stat-item">
+                                <i class="fas fa-clipboard-list"></i>
+                                <div>
+                                    <strong>@user.TotalAssignedTasks</strong>
+                                    <span>Assigned</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-check-double"></i>
+                                <div>
+                                    <strong>@user.CompletedTasks</strong>
+                                    <span>Completed</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-hourglass-half"></i>
+                                <div>
+                                    <strong>@user.InProgressTasks</strong>
+                                    <span>In Progress</span>
+                                </div>
+                            </div>
+                            <div class="stat-item stat-danger">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <div>
+                                    <strong>@user.OverdueTasks</strong>
+                                    <span>Overdue</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Metrics -->
+                        <div class="metrics-row">
+                            <div class="metric-box">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <span class="metric-label">Avg Completion Time</span>
+                                    <span class="metric-value">@user.AverageCompletionTime.ToString("F1") days</span>
+                                </div>
+                            </div>
+                            <div class="metric-box">
+                                <i class="fas fa-business-time"></i>
+                                <div>
+                                    <span class="metric-label">Total Hours</span>
+                                    <span class="metric-value">@user.TotalHoursWorked.ToString("F1")h</span>
+                                </div>
+                            </div>
+                            <div class="metric-box">
+                                <i class="fas fa-project-diagram"></i>
+                                <div>
+                                    <span class="metric-label">Projects</span>
+                                    <span class="metric-value">@user.ProjectsInvolved</span>
+                                </div>
+                            </div>
+                            @if (user.LastActivityDate.HasValue)
+                            {
+                                <div class="metric-box">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <div>
+                                        <span class="metric-label">Last Activity</span>
+                                        <span class="metric-value">@user.LastActivityDate.Value.ToString("MMM dd")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Task Breakdown -->
+                        @if (user.TaskBreakdown.Any())
+                        {
+                            <div class="task-breakdown">
+                                <h4>Task Breakdown</h4>
+                                <div class="breakdown-bars">
+                                    @foreach (var breakdown in user.TaskBreakdown)
+                                    {
+                                        var percentage = user.TotalAssignedTasks > 0 ? (breakdown.Count * 100.0 / user.TotalAssignedTasks) : 0;
+                                        <div class="breakdown-item">
+                                            <span class="breakdown-label">@breakdown.Status</span>
+                                            <div class="breakdown-bar-container">
+                                                <div class="breakdown-bar breakdown-@breakdown.Status.ToString().ToLower()"
+                                                     style="width: @percentage%"></div>
+                                            </div>
+                                            <span class="breakdown-count">@breakdown.Count</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="productivity-footer">
+                        <a asp-controller="Reports" asp-action="UserProductivity" asp-route-userId="@user.UserId" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-chart-line"></i> Detailed Report
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <h3>No Productivity Data</h3>
+            <p>No team member productivity data available</p>
+        </div>
+    }
+</div>
+
+@functions {
+    string GetRoleBadgeClass(TaskManagement.Core.Enums.UserRole role)
+    {
+        return role switch
+        {
+            TaskManagement.Core.Enums.UserRole.Admin => "danger",
+            TaskManagement.Core.Enums.UserRole.Manager => "warning",
+            TaskManagement.Core.Enums.UserRole.Developer => "primary",
+            TaskManagement.Core.Enums.UserRole.Viewer => "secondary",
+            _ => "secondary"
+        };
+    }
+}
+

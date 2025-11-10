@@ -1,0 +1,94 @@
+﻿@model TaskManagement.MVC.ViewModels.Project.ProjectCreateEditViewModel
+@{
+    var isEdit = ViewData["IsEdit"] as bool? ?? false;
+    ViewData["Title"] = isEdit ? "Edit Project" : "Create New Project";
+}
+
+<link rel="stylesheet" href="~/css/Create.css" />
+
+<div class="page-header">
+    <h1>📁 @(isEdit ? "Edit Project" : "Create New Project")</h1>
+    <p class="text-muted">
+        @(isEdit ? "Update project information" : "Add a new project to manage your tasks")
+    </p>
+</div>
+
+<div class="form-container">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="ProjectId" />
+        }
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <!-- Project Information Section -->
+        <div class="form-section">
+            <h3>📋 Project Information</h3>
+
+            <div class="form-group">
+                <label asp-for="Name" class="required">Project Name</label>
+                <input asp-for="Name" class="form-control" placeholder="Enter project name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe your project..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label asp-for="StartDate" class="required">Start Date</label>
+                    <input asp-for="StartDate" type="date" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label asp-for="EndDate">End Date</label>
+                    <input asp-for="EndDate" type="date" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label asp-for="Status" class="required">Status</label>
+                    <select asp-for="Status" class="form-control" asp-items="ViewBag.StatusList">
+                        <option value="">Select status</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label asp-for="Budget">Budget ($)</label>
+                    <input asp-for="Budget" type="number" step="0.01" class="form-control" placeholder="0.00" />
+                    <span asp-validation-for="Budget" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ClientName">Client Name</label>
+                <input asp-for="ClientName" class="form-control" placeholder="Enter client name (optional)" />
+                <span asp-validation-for="ClientName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> @(isEdit ? "Update Project" : "Create Project")
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,276 @@
+﻿@model IEnumerable<TaskManagement.Application.DTOs.Report.ProjectProgressDto>
+@{
+    ViewData["Title"] = "All Projects Progress";
+}
+
+<link rel="stylesheet" href="~/css/ProjectProgress.css" />
+
+<div class="page-header">
+    <div class="header-content">
+        <div>
+            <h1>📊 All Projects Progress</h1>
+            <p class="text-muted">Track progress across all projects</p>
+        </div>
+        <a asp-controller="Reports" asp-action="Dashboard" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="stats-footer" style="margin-bottom: 30px;">
+    <div class="stat-box">
+        <i class="fas fa-folder-open"></i>
+        <div>
+            <strong>@Model.Count()</strong>
+            <span>Total Projects</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-tasks"></i>
+        <div>
+            <strong>@Model.Sum(p => p.TotalTasks)</strong>
+            <span>Total Tasks</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-check-circle"></i>
+        <div>
+            <strong>@Model.Sum(p => p.CompletedTasks)</strong>
+            <span>Completed Tasks</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-percentage"></i>
+        <div>
+            <strong>@(Model.Any() ? Model.Average(p => p.CompletionPercentage).ToString("F1") : "0")%</strong>
+            <span>Avg Completion</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div>
+            <strong>@Model.Sum(p => p.OverdueTasks)</strong>
+            <span>Overdue Tasks</span>
+        </div>
+    </div>
+    <div class="stat-box">
+        <i class="fas fa-chart-line"></i>
+        <div>
+            <strong>@Model.Count(p => p.IsOnTrack)</strong>
+            <span>On Track</span>
+        </div>
+    </div>
+</div>
+
+<!-- Projects Progress List -->
+<div class="content-section">
+    @if (Model.Any())
+    {
+        <div class="projects-grid">
+            @foreach (var project in Model.OrderByDescending(p => p.CompletionPercentage))
+            {
+                <div class="project-card @(project.IsOverdue ? "project-overdue" : "") @(!project.IsOnTrack ? "project-risk" : "")">
+                    <div class="project-header">
+                        <div>
+                            <h3>
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId">
+                                    @project.ProjectName
+                                </a>
+                            </h3>
+                            <div class="status-badges">
+                                <span class="badge badge-@GetStatusBadgeClass(project.Status)">
+                                    @project.Status
+                                </span>
+                                @if (!project.IsOnTrack && !project.IsOverdue)
+                                {
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-exclamation-triangle"></i> At Risk
+                                    </span>
+                                }
+                                @if (project.IsOverdue)
+                                {
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-clock"></i> Overdue
+                                    </span>
+                                }
+                                @if (project.IsOnTrack && !project.IsOverdue)
+                                {
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check"></i> On Track
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-body">
+                        <!-- Progress Bar -->
+                        <div class="project-progress">
+                            <div class="progress-header">
+                                <span>Overall Progress</span>
+                                <span class="progress-percentage">@project.CompletionPercentage.ToString("F1")%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-@GetProgressColorClass(project.CompletionPercentage)"
+                                     style="width: @project.CompletionPercentage%"></div>
+                            </div>
+                            <div class="progress-stats">
+                                <span>@project.CompletedTasks / @project.TotalTasks tasks completed</span>
+                            </div>
+                        </div>
+
+                        <!-- Project Timeline -->
+                        <div class="project-timeline">
+                            <div class="timeline-item">
+                                <i class="fas fa-calendar-plus"></i>
+                                <div>
+                                    <span class="timeline-label">Start Date</span>
+                                    <span class="timeline-value">@project.StartDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                            @if (project.EndDate.HasValue)
+                            {
+                                <div class="timeline-item">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <div>
+                                        <span class="timeline-label">End Date</span>
+                                        <span class="timeline-value @(project.IsOverdue ? "text-danger" : "")">
+                                            @project.EndDate.Value.ToString("MMM dd, yyyy")
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <i class="fas fa-hourglass-half"></i>
+                                    <div>
+                                        <span class="timeline-label">Days Remaining</span>
+                                        <span class="timeline-value @(project.DaysRemaining < 0 ? "text-danger" : project.DaysRemaining < 7 ? "text-warning" : "")">
+                                            @if (project.DaysRemaining < 0)
+                                            {
+                                                <span>@Math.Abs(project.DaysRemaining) days overdue</span>
+                                            }
+                                            else if (project.DaysRemaining == 0)
+                                            {
+                                                <span>Due today</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@project.DaysRemaining days</span>
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Task Breakdown -->
+                        <div class="task-breakdown">
+                            <div class="breakdown-item">
+                                <span class="breakdown-badge badge-success">
+                                    <i class="fas fa-check-circle"></i>
+                                    @project.CompletedTasks
+                                </span>
+                                <span class="breakdown-label">Completed</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-badge badge-warning">
+                                    <i class="fas fa-hourglass-half"></i>
+                                    @project.InProgressTasks
+                                </span>
+                                <span class="breakdown-label">In Progress</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-badge badge-danger">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    @project.OverdueTasks
+                                </span>
+                                <span class="breakdown-label">Overdue</span>
+                            </div>
+                        </div>
+
+                        <!-- Hours Tracking -->
+                        @if (project.TotalEstimatedHours.HasValue || project.TotalActualHours.HasValue)
+                        {
+                            <div class="hours-section">
+                                <h4><i class="fas fa-clock"></i> Time Tracking</h4>
+                                <div class="hours-grid">
+                                    @if (project.TotalEstimatedHours.HasValue)
+                                    {
+                                        <div class="hours-item">
+                                            <span class="hours-label">Estimated</span>
+                                            <span class="hours-value">@project.TotalEstimatedHours.Value.ToString("F1")h</span>
+                                        </div>
+                                    }
+                                    @if (project.TotalActualHours.HasValue)
+                                    {
+                                        <div class="hours-item">
+                                            <span class="hours-label">Actual</span>
+                                            <span class="hours-value">@project.TotalActualHours.Value.ToString("F1")h</span>
+                                        </div>
+                                    }
+                                    @if (project.TotalEstimatedHours.HasValue && project.TotalActualHours.HasValue)
+                                    {
+                                        var variance = project.TotalActualHours.Value - project.TotalEstimatedHours.Value;
+                                        var isOverBudget = variance > 0;
+                                        <div class="hours-item">
+                                            <span class="hours-label">Variance</span>
+                                            <span class="hours-value @(isOverBudget ? "text-danger" : "text-success")">
+                                                @(isOverBudget ? "+" : "")@variance.ToString("F1")h
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="project-footer">
+                        <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                        <a asp-controller="Tasks" asp-action="Index" asp-route-projectId="@project.ProjectId" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-tasks"></i> Tasks
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <h3>No Projects Found</h3>
+            <p>There are no projects to display progress for</p>
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-controller="Projects" asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Project
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@functions {
+    string GetStatusBadgeClass(TaskManagement.Core.Enums.ProjectStatus status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.ProjectStatus.Planning => "info",
+            TaskManagement.Core.Enums.ProjectStatus.Active => "success",
+            TaskManagement.Core.Enums.ProjectStatus.OnHold => "warning",
+            TaskManagement.Core.Enums.ProjectStatus.Completed => "primary",
+            TaskManagement.Core.Enums.ProjectStatus.Cancelled => "danger",
+            _ => "secondary"
+        };
+    }
+
+    string GetProgressColorClass(decimal percentage)
+    {
+        if (percentage >= 75) return "success";
+        if (percentage >= 50) return "info";
+        if (percentage >= 25) return "warning";
+        return "danger";
+    }
+}

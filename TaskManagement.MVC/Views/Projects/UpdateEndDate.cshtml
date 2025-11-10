@@ -1,0 +1,149 @@
+﻿@model TaskManagement.MVC.ViewModels.Project.UpdateProjectEndDateViewModel
+@{
+    ViewData["Title"] = "Update Project End Date";
+}
+
+<link rel="stylesheet" href="~/css/UpdateEndDate.css" />
+
+<div class="page-header">
+    <h1>📅 Update Project End Date</h1>
+    <p class="text-muted">Admin-only: Modify the project's deadline</p>
+</div>
+
+<div class="form-container">
+    <form asp-action="UpdateEndDate" method="post">
+        <input type="hidden" asp-for="ProjectId" />
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <!-- Admin Notice -->
+        <div class="admin-notice">
+            <div class="notice-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="notice-content">
+                <h4>Administrator Action</h4>
+                <p>This action can only be performed by administrators. Please provide a clear reason for the deadline extension.</p>
+            </div>
+        </div>
+
+        <!-- End Date Update Section -->
+        <div class="form-section">
+            <h3>📆 New Deadline</h3>
+
+            <div class="current-info-panel">
+                <i class="fas fa-info-circle"></i>
+                <span>You are updating the end date for this project. The new date will replace the current deadline.</span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EndDate" class="required">New End Date</label>
+                <input asp-for="EndDate" type="date" class="form-control" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+                <small class="form-text text-muted">Select the new project deadline</small>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Reason">Reason for Change</label>
+                <textarea asp-for="Reason" class="form-control" rows="5"
+                          placeholder="Explain why the project deadline needs to be extended...&#10;&#10;Examples:&#10;- Scope changes requested by client&#10;- Resource availability issues&#10;- Dependencies on external factors&#10;- Quality assurance requirements"></textarea>
+                <span asp-validation-for="Reason" class="text-danger"></span>
+                <small class="form-text text-muted">Provide a detailed explanation for audit purposes</small>
+            </div>
+        </div>
+
+        <!-- Impact Analysis -->
+        <div class="impact-section">
+            <div class="section-header">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h4>Impact Analysis</h4>
+            </div>
+            <div class="impact-content">
+                <div class="impact-item">
+                    <i class="fas fa-calendar-times"></i>
+                    <div>
+                        <strong>Project Timeline</strong>
+                        <p>Extending the project deadline will affect overall project scheduling and resource allocation</p>
+                    </div>
+                </div>
+                <div class="impact-item">
+                    <i class="fas fa-tasks"></i>
+                    <div>
+                        <strong>Associated Tasks</strong>
+                        <p>All tasks within this project should be reviewed to ensure alignment with the new deadline</p>
+                    </div>
+                </div>
+                <div class="impact-item">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <strong>Team Notification</strong>
+                        <p>Team members and stakeholders will be notified of the deadline change</p>
+                    </div>
+                </div>
+                <div class="impact-item">
+                    <i class="fas fa-chart-line"></i>
+                    <div>
+                        <strong>Performance Metrics</strong>
+                        <p>Project completion metrics and reports will be recalculated based on the new deadline</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Best Practices -->
+        <div class="best-practices-panel">
+            <div class="panel-header">
+                <i class="fas fa-lightbulb"></i>
+                <h4>Best Practices</h4>
+            </div>
+            <ul class="practices-list">
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Communicate the change to all stakeholders promptly</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Review and adjust task deadlines accordingly</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Document the reasons for future reference</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Update project documentation and timelines</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Consider buffer time for unforeseen delays</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Warning Notice -->
+        <div class="warning-panel">
+            <i class="fas fa-exclamation-circle"></i>
+            <div>
+                <strong>Important:</strong> This action will be logged for audit purposes.
+                Ensure you have proper authorization and a valid reason for changing the project deadline.
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-warning">
+                <i class="fas fa-calendar-check"></i> Update End Date
+            </button>
+            <a asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script src="~/js/UpdateEndDate.js"></script>
+}
+
+

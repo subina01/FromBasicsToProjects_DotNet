@@ -1,0 +1,85 @@
+﻿@model TaskManagement.MVC.ViewModels.Task.AssignTaskViewModel
+@{
+    ViewData["Title"] = "Assign Task";
+}
+
+<link rel="stylesheet" href="~/css/TaskAssign.css" />
+
+<div class="page-header">
+    <h1>👥 Assign Task</h1>
+    <p class="text-muted">Assign this task to a team member</p>
+</div>
+
+<div class="form-container">
+    <form asp-action="AssignTask" method="post">
+        <input type="hidden" asp-for="TaskId" />
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <!-- Task Information -->
+        <div class="form-section">
+            <h3>📋 Task Information</h3>
+
+            <div class="task-info-display">
+                <div class="info-item">
+                    <i class="fas fa-clipboard-list"></i>
+                    <div>
+                        <span class="info-label">Task Title</span>
+                        <span class="info-value">@Model.TaskTitle</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment Details -->
+        <div class="form-section">
+            <h3>👤 Assignment Details</h3>
+
+            <div class="form-group">
+                <label asp-for="UserId" class="required">Select Team Member</label>
+                <select asp-for="UserId" class="form-control" asp-items="ViewBag.Users">
+                    <option value="">-- Select a user --</option>
+                </select>
+                <span asp-validation-for="UserId" class="text-danger"></span>
+                <small class="form-text text-muted">Choose the team member who will work on this task</small>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Notes">Assignment Notes</label>
+                <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Add any special instructions or notes for the assignee..."></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+                <small class="form-text text-muted">Optional: Provide context or specific instructions</small>
+            </div>
+        </div>
+
+        <!-- Assignment Guidelines -->
+        <div class="info-panel">
+            <div class="info-panel-header">
+                <i class="fas fa-info-circle"></i>
+                <h4>Assignment Guidelines</h4>
+            </div>
+            <ul class="info-list">
+                <li><i class="fas fa-check"></i> Assignee will be notified of the new task</li>
+                <li><i class="fas fa-check"></i> Task will appear in assignee's "My Tasks" section</li>
+                <li><i class="fas fa-check"></i> You can add multiple assignments for team collaboration</li>
+                <li><i class="fas fa-check"></i> Assignment can be removed later if needed</li>
+            </ul>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-user-check"></i> Assign Task
+            </button>
+            <a asp-action="Details" asp-route-id="@Model.TaskId" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

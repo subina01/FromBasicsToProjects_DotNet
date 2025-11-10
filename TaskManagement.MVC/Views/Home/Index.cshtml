@@ -1,0 +1,260 @@
+﻿@model TaskManagement.Application.DTOs.Report.DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<link rel="stylesheet" href="~/css/Dashboard.css" />
+
+<div class="dashboard-container">
+    <div class="page-header">
+        <h1>📊 Dashboard</h1>
+        <p class="text-muted">Overview of your task management system</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <!-- Projects Stats -->
+        <div class="stat-card stat-card-primary">
+            <div class="stat-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.TotalProjects</h3>
+                <p>Total Projects</p>
+                <div class="stat-detail">
+                    <span class="badge badge-success">@Model.ActiveProjects Active</span>
+                    <span class="badge badge-info">@Model.CompletedProjects Completed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Stats -->
+        <div class="stat-card stat-card-success">
+            <div class="stat-icon">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.TotalTasks</h3>
+                <p>Total Tasks</p>
+                <div class="stat-detail">
+                    <span class="badge badge-warning">@Model.InProgressTasks In Progress</span>
+                    <span class="badge badge-primary">@Model.CompletedTasks Done</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overdue Tasks -->
+        <div class="stat-card stat-card-danger">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.OverdueTasks</h3>
+                <p>Overdue Tasks</p>
+                <div class="stat-detail">
+                    <span class="text-danger">Requires attention</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Stats -->
+        <div class="stat-card stat-card-info">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.TotalUsers</h3>
+                <p>Team Members</p>
+                <div class="stat-detail">
+                    <span class="badge badge-success">@Model.ActiveUsers Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completion Rate -->
+    <div class="completion-section">
+        <div class="section-header">
+            <h2>📈 Overall Completion Rate</h2>
+        </div>
+        <div class="completion-card">
+            <div class="completion-circle">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" stroke="#e9ecef" stroke-width="8" fill="none" />
+                    <circle cx="50" cy="50" r="40"
+                            stroke="url(#gradient)"
+                            stroke-width="8"
+                            fill="none"
+                            stroke-dasharray="251.2"
+                            stroke-dashoffset="@((1 - (Model.OverallCompletionRate / 100m)) * 251.2m)"
+                            stroke-linecap="round"
+                            transform="rotate(-90 50 50)" />
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="completion-text">
+                    <span class="percentage">@Model.OverallCompletionRate.ToString("F1")%</span>
+                    <span class="label">Complete</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Projects -->
+    @if (Model.RecentProjects.Any())
+    {
+        <div class="section">
+            <div class="section-header">
+                <h2>🚀 Recent Projects</h2>
+                <a asp-controller="Projects" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="projects-list">
+                @foreach (var project in Model.RecentProjects.Take(5))
+                {
+                    <div class="project-item">
+                        <div class="project-info">
+                            <h4>
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId">
+                                    @project.ProjectName
+                                </a>
+                            </h4>
+                            <span class="badge badge-@GetStatusBadgeClass(project.Status)">@project.Status</span>
+                        </div>
+                        <div class="project-progress-mini">
+                            <div class="progress-info">
+                                <span>@project.CompletedTasks/@project.TotalTasks tasks</span>
+                                <span class="percentage">@project.CompletionPercentage.ToString("F0")%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: @project.CompletionPercentage%"></div>
+                            </div>
+                        </div>
+                        @if (project.IsOverdue)
+                        {
+                            <span class="overdue-badge"><i class="fas fa-clock"></i> Overdue</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+        <!-- Tasks by Status -->
+        @if (Model.TasksByStatus.Any())
+        {
+            <div class="chart-card">
+                <div class="section-header">
+                    <h3>📊 Tasks by Status</h3>
+                </div>
+                <div class="status-breakdown">
+                    @foreach (var status in Model.TasksByStatus)
+                    {
+                        <div class="status-item">
+                            <div class="status-info">
+                                <span class="status-label">@status.Status</span>
+                                <span class="status-count">@status.Count</span>
+                            </div>
+                            <div class="status-bar-container">
+                                <div class="status-bar" style="width: @status.Percentage%"></div>
+                            </div>
+                            <span class="status-percentage">@status.Percentage.ToString("F1")%</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Tasks by Priority -->
+        @if (Model.TasksByPriority.Any())
+        {
+            <div class="chart-card">
+                <div class="section-header">
+                    <h3>🎯 Tasks by Priority</h3>
+                </div>
+                <div class="priority-grid">
+                    @foreach (var priority in Model.TasksByPriority)
+                    {
+                        <div class="priority-card priority-@priority.Priority.ToString().ToLower()">
+                            <div class="priority-icon">
+                                @Html.Raw(GetPriorityIcon(priority.Priority))
+                            </div>
+                            <div class="priority-info">
+                                <h4>@priority.Count</h4>
+                                <p>@priority.Priority</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h3>⚡ Quick Actions</h3>
+        <div class="actions-grid">
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-controller="Projects" asp-action="Create" class="action-card">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Project</span>
+                </a>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Developer"))
+            {
+                <a asp-controller="Tasks" asp-action="Create" class="action-card">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>New Task</span>
+                </a>
+            }
+            <a asp-controller="Tasks" asp-action="MyTasks" class="action-card">
+                <i class="fas fa-user-check"></i>
+                <span>My Tasks</span>
+            </a>
+            <a asp-controller="Projects" asp-action="MyProjects" class="action-card">
+                <i class="fas fa-folder-open"></i>
+                <span>My Projects</span>
+            </a>
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-controller="Reports" asp-action="TeamProductivity" class="action-card">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Team Reports</span>
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(TaskManagement.Core.Enums.ProjectStatus status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.ProjectStatus.Planning => "info",
+            TaskManagement.Core.Enums.ProjectStatus.Active => "success",
+            TaskManagement.Core.Enums.ProjectStatus.OnHold => "warning",
+            TaskManagement.Core.Enums.ProjectStatus.Completed => "primary",
+            TaskManagement.Core.Enums.ProjectStatus.Cancelled => "danger",
+            _ => "secondary"
+        };
+    }
+
+    string GetPriorityIcon(TaskManagement.Core.Enums.TaskPriority priority)
+    {
+        return priority switch
+        {
+            TaskManagement.Core.Enums.TaskPriority.Low => "<i class=\"fas fa-arrow-down\"></i>",
+            TaskManagement.Core.Enums.TaskPriority.Medium => "<i class=\"fas fa-minus\"></i>",
+            TaskManagement.Core.Enums.TaskPriority.High => "<i class=\"fas fa-arrow-up\"></i>",
+            TaskManagement.Core.Enums.TaskPriority.Critical => "<i class=\"fas fa-exclamation-circle\"></i>",
+            _ => "<i class=\"fas fa-circle\"></i>"
+        };
+    }
+}

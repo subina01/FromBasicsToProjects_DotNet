@@ -1,0 +1,109 @@
+﻿@model List<LibraryWebCode.Dtos.BookDisplayDto>
+
+@{
+    ViewData["Title"] = "Books Library";
+}
+
+<link rel="stylesheet" href="~/css/Index.css" />
+
+<div class="page-header">
+    <h1>📚 Books Library</h1>
+    <p class="text-muted">Manage your book collection</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-error">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="mb-3">
+    <a asp-controller="Book" asp-action="Create" class="btn-primary">+ Add New Book</a>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="books-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Genre</th>
+                    <th>Year</th>
+                    <th>Copies</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@book.Title</strong>
+                            @if (!string.IsNullOrEmpty(book.Edition))
+                            {
+                                <br />
+                    
+                                <small class="text-muted">@book.Edition</small>
+                            }
+                        </td>
+                        <td>
+                            @book.AuthorName
+                            @if (!string.IsNullOrEmpty(book.AuthorNationality))
+                            {
+                                <br />
+                    
+                                <small class="text-muted">@book.AuthorNationality</small>
+                            }
+                        </td>
+                        <td><code>@book.ISBN</code></td>
+                        <td>@book.Genre</td>
+                        <td>@book.PublishedYear</td>
+                        <td>
+                            @if (book.AvailableCopies > 0)
+                            {
+                                <span class="badge badge-available">@book.AvailableCopies / @book.TotalCopies available</span>
+                            }
+                            else if (book.TotalCopies > 0)
+                            {
+                                <span class="badge badge-unavailable">All checked out</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-unavailable">No copies</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-controller="Book" asp-action="Details" asp-route-id="@book.BookId" class="btn-sm btn-info">View</a>
+                                <a asp-controller="Book"  asp-action="Edit" asp-route-id="@book.BookId" class="btn-sm btn-warning">Edit</a>
+                                <a asp-controller="Book" asp-action="Delete" asp-route-id="@book.BookId" class="btn-sm btn-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="books-table">
+        <div class="empty-state">
+            <div>📖</div>
+            <h3>No books in the library</h3>
+            <p>Start building your collection by adding a new book.</p>
+            <a asp-controller="Book" asp-action="Create" class="btn-primary mt-3">Add Your First Book</a>
+        </div>
+    </div>
+}

@@ -1,0 +1,220 @@
+﻿@model IEnumerable<TaskManagement.Application.DTOs.Task.DueDateUpdateRequestDto>
+@{
+    ViewData["Title"] = "Due Date Requests History";
+    var taskId = ViewBag.TaskId as Guid? ?? Guid.Empty;
+    var taskTitle = ViewBag.TaskTitle as string ?? "Task";
+}
+
+<link rel="stylesheet" href="~/css/GetDueDateRequestByTask.css" />
+
+<div class="page-header">
+    <div class="header-content">
+        <div>
+            <h1>📅 Due Date Request History</h1>
+            <p class="text-muted">All due date update requests for: <strong>@taskTitle</strong></p>
+        </div>
+        <div class="header-actions">
+            <a asp-action="Details" asp-route-id="@taskId" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Task
+            </a>
+            <a asp-action="RequestDueDateUpdate" asp-route-id="@taskId" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Request
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="content-section">
+    @if (Model.Any())
+    {
+        <div class="requests-timeline">
+            @foreach (var request in Model.OrderByDescending(r => r.CreatedAt))
+            {
+                <div class="timeline-item @GetStatusClass(request.Status)">
+                    <div class="timeline-marker">
+                        <i class="@GetStatusIcon(request.Status)"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="request-card">
+                            <div class="request-header">
+                                <div class="request-info">
+                                    <h4>Due Date Update Request</h4>
+                                    <span class="request-date">
+                                        <i class="fas fa-clock"></i>
+                                        Requested on @request.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                                    </span>
+                                </div>
+                                <span class="badge badge-@GetStatusBadgeClass(request.Status) badge-large">
+                                    @request.Status
+                                </span>
+                            </div>
+
+                            <div class="request-body">
+                                <!-- Requester Info -->
+                                <div class="info-row">
+                                    <div class="info-item">
+                                        <i class="fas fa-user"></i>
+                                        <div>
+                                            <span class="info-label">Requested By</span>
+                                            <span class="info-value">@request.RequestedByName</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Date Changes -->
+                                <div class="date-change-section">
+                                    <div class="date-box date-current">
+                                        <i class="fas fa-calendar"></i>
+                                        <div>
+                                            <span class="date-label">Current Due Date</span>
+                                            <span class="date-value">@request.CurrentDueDate.ToString("MMM dd, yyyy")</span>
+                                        </div>
+                                    </div>
+                                    <div class="arrow-connector">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                    <div class="date-box date-requested">
+                                        <i class="fas fa-calendar-check"></i>
+                                        <div>
+                                            <span class="date-label">Requested Due Date</span>
+                                            <span class="date-value">@request.RequestedDueDate.ToString("MMM dd, yyyy")</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="extension-badge">
+                                    @{
+                                        var daysExtension = (request.RequestedDueDate - request.CurrentDueDate).Days;
+                                    }
+                                    <i class="fas fa-plus-circle"></i>
+                                    <span>Extension of <strong>@daysExtension days</strong></span>
+                                </div>
+
+                                <!-- Reason -->
+                                @if (!string.IsNullOrEmpty(request.Reason))
+                                {
+                                    <div class="reason-box">
+                                        <h5><i class="fas fa-comment-dots"></i> Reason</h5>
+                                        <p>@request.Reason</p>
+                                    </div>
+                                }
+
+                                <!-- Review Information -->
+                                @if (request.Status == TaskManagement.Core.Enums.DueDateRequestStatus.Approved ||
+                                                        request.Status == TaskManagement.Core.Enums.DueDateRequestStatus.Rejected)
+                                {
+                                    <div class="review-section review-@request.Status.ToString()!.ToLower()">
+                                        <div class="review-header">
+                                            <i class="fas fa-user-shield"></i>
+                                            <h5>@(request.Status == TaskManagement.Core.Enums.DueDateRequestStatus.Approved ? "Approved" : "Rejected") by Admin</h5>
+                                        </div>
+                                        <div class="review-details">
+                                            <div class="review-info-row">
+                                                <div class="review-info-item">
+                                                    <span class="review-label">Reviewed By</span>
+                                                    <span class="review-value">@request.ReviewedByName</span>
+                                                </div>
+                                                <div class="review-info-item">
+                                                    <span class="review-label">Review Date</span>
+                                                    <span class="review-value">@request.ReviewedAt?.ToString("MMM dd, yyyy HH:mm")</span>
+                                                </div>
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(request.ReviewNotes))
+                                            {
+                                                <div class="review-notes">
+                                                    <strong>Review Notes:</strong>
+                                                    <p>@request.ReviewNotes</p>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="stats-summary">
+            <div class="stat-item">
+                <i class="fas fa-list"></i>
+                <div>
+                    <strong>@Model.Count()</strong>
+                    <span>Total Requests</span>
+                </div>
+            </div>
+            <div class="stat-item stat-pending">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <strong>@Model.Count(r => r.Status == TaskManagement.Core.Enums.DueDateRequestStatus.Pending)</strong>
+                    <span>Pending</span>
+                </div>
+            </div>
+            <div class="stat-item stat-approved">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <strong>@Model.Count(r => r.Status == TaskManagement.Core.Enums.DueDateRequestStatus.Approved)</strong>
+                    <span>Approved</span>
+                </div>
+            </div>
+            <div class="stat-item stat-rejected">
+                <i class="fas fa-times-circle"></i>
+                <div>
+                    <strong>@Model.Count(r => r.Status == TaskManagement.Core.Enums.DueDateRequestStatus.Rejected)</strong>
+                    <span>Rejected</span>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h3>No Due Date Requests</h3>
+            <p>No due date update requests have been made for this task yet</p>
+            <a asp-action="RequestDueDateUpdate" asp-route-id="@taskId" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Submit First Request
+            </a>
+        </div>
+    }
+</div>
+
+@functions {
+    string GetStatusClass(TaskManagement.Core.Enums.DueDateRequestStatus? status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.DueDateRequestStatus.Pending => "status-pending",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Approved => "status-approved",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Rejected => "status-rejected",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Cancelled => "status-cancelled",
+            _ => "status-pending"
+        };
+    }
+
+    string GetStatusIcon(TaskManagement.Core.Enums.DueDateRequestStatus? status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.DueDateRequestStatus.Pending => "fas fa-clock",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Approved => "fas fa-check-circle",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Rejected => "fas fa-times-circle",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Cancelled => "fas fa-ban",
+            _ => "fas fa-circle"
+        };
+    }
+
+    string GetStatusBadgeClass(TaskManagement.Core.Enums.DueDateRequestStatus? status)
+    {
+        return status switch
+        {
+            TaskManagement.Core.Enums.DueDateRequestStatus.Pending => "warning",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Approved => "success",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Rejected => "danger",
+            TaskManagement.Core.Enums.DueDateRequestStatus.Cancelled => "secondary",
+            _ => "secondary"
+        };
+    }
+}

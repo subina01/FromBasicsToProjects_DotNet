@@ -1,0 +1,218 @@
+﻿@model TaskManagement.Application.DTOs.User.UserProfileDto
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<link rel="stylesheet" href="~/css/Profile.css" />
+
+<div class="details-container">
+    <div class="details-header">
+        <div class="header-left">
+            <h1>👤 My Profile</h1>
+        </div>
+        <div class="header-right">
+            <a asp-controller="Auth" asp-action="ChangePassword" class="btn btn-sm btn-warning">
+                <i class="fas fa-key"></i> Change Password
+            </a>
+        </div>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="profile-info">
+                <h2>@Model.FullName</h2>
+                <p class="profile-email">@Model.Email</p>
+                <span class="badge badge-@GetRoleBadgeClass(Model.Role) badge-large">@Model.Role</span>
+            </div>
+        </div>
+
+        <div class="profile-body">
+            <div class="info-section">
+                <h3><i class="fas fa-info-circle"></i> Personal Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">First Name</span>
+                        <span class="info-value">@Model.FirstName</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Name</span>
+                        <span class="info-value">@Model.LastName</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email Address</span>
+                        <span class="info-value">@Model.Email</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                    {
+                        <div class="info-item">
+                            <span class="info-label">Phone Number</span>
+                            <span class="info-value">@Model.PhoneNumber</span>
+                        </div>
+                    }
+                    @{
+                        var roleClaim = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Viewer";
+                        var userRoleEnum = Enum.Parse<TaskManagement.Core.Enums.UserRole>(roleClaim);
+                    }
+
+                    <div class="info-item">
+                        <span class="info-label">Role</span>
+                        <span class="info-value">
+                            @roleClaim
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">User ID</span>
+                        <span class="info-value" style="font-size: 0.85rem; font-family: monospace;">@Model.Id</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3><i class="fas fa-clock"></i> Account Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Member Since</span>
+                        <span class="info-value">@Model.CreatedAt.ToString("MMMM dd, yyyy")</span>
+                    </div>
+                    @if (Model.LastLoginAt.HasValue)
+                    {
+                        <div class="info-item">
+                            <span class="info-label">Last Login</span>
+                            <span class="info-value">@Model.LastLoginAt.Value.ToString("MMMM dd, yyyy HH:mm")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3><i class="fas fa-chart-bar"></i> Activity Statistics</h3>
+                <div class="stats-grid-profile">
+                    <div class="stat-card-profile stat-primary">
+                        <div class="stat-icon-profile">
+                            <i class="fas fa-folder-plus"></i>
+                        </div>
+                        <div class="stat-content-profile">
+                            <h4>@Model.TotalProjectsCreated</h4>
+                            <p>Projects Created</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card-profile stat-info">
+                        <div class="stat-icon-profile">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-content-profile">
+                            <h4>@Model.TotalTasksCreated</h4>
+                            <p>Tasks Created</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card-profile stat-warning">
+                        <div class="stat-icon-profile">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="stat-content-profile">
+                            <h4>@Model.ActiveAssignments</h4>
+                            <p>Active Assignments</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card-profile stat-success">
+                        <div class="stat-icon-profile">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content-profile">
+                            <h4>@Model.CompletedAssignments</h4>
+                            <p>Completed Assignments</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="details-card">
+        <div class="card-header">
+            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+        </div>
+        <div class="card-body">
+            <div class="actions-grid">
+                <a asp-controller="Tasks" asp-action="MyTasks" class="action-btn">
+                    <i class="fas fa-tasks"></i>
+                    <span>My Tasks</span>
+                </a>
+                <a asp-controller="Projects" asp-action="MyProjects" class="action-btn">
+                    <i class="fas fa-folder"></i>
+                    <span>My Projects</span>
+                </a>
+                <a asp-controller="Auth" asp-action="ChangePassword" class="action-btn">
+                    <i class="fas fa-key"></i>
+                    <span>Change Password</span>
+                </a>
+                <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="action-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Summary -->
+    @if (Model.TotalProjectsCreated > 0 || Model.TotalTasksCreated > 0)
+    {
+        <div class="summary-section">
+            <h3><i class="fas fa-clipboard-check"></i> Activity Summary</h3>
+            <div class="summary-content">
+                <p>
+                    <strong>@Model.FullName</strong> has been an active member since <strong>@Model.CreatedAt.ToString("MMMM yyyy")</strong>.
+                </p>
+
+                @if (Model.TotalProjectsCreated > 0)
+                {
+                    <p>
+                        You have created <strong>@Model.TotalProjectsCreated project@(Model.TotalProjectsCreated > 1 ? "s" : "")</strong>
+                        and <strong>@Model.TotalTasksCreated task@(Model.TotalTasksCreated > 1 ? "s" : "")</strong>.
+                    </p>
+                }
+
+                @if (Model.ActiveAssignments > 0 || Model.CompletedAssignments > 0)
+                {
+                    <p>
+                        Currently, you have <strong>@Model.ActiveAssignments active assignment@(Model.ActiveAssignments != 1 ? "s" : "")</strong>
+                        and have completed <strong>@Model.CompletedAssignments assignment@(Model.CompletedAssignments != 1 ? "s" : "")</strong>.
+                    </p>
+                }
+
+                @if (Model.LastLoginAt.HasValue)
+                {
+                    var daysSinceLogin = (DateTime.UtcNow - Model.LastLoginAt.Value).Days;
+                    <p>
+                        Your last login was <strong>@(daysSinceLogin == 0 ? "today" : daysSinceLogin == 1 ? "yesterday" : $"{daysSinceLogin} days ago")</strong>.
+                    </p>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<form id="logout-form" asp-controller="Auth" asp-action="Logout" method="post" style="display: none;">
+</form>
+
+@functions {
+    string GetRoleBadgeClass(TaskManagement.Core.Enums.UserRole role)
+    {
+        return role switch
+        {
+            TaskManagement.Core.Enums.UserRole.Admin => "danger",
+            TaskManagement.Core.Enums.UserRole.Manager => "warning",
+            TaskManagement.Core.Enums.UserRole.Developer => "primary",
+            TaskManagement.Core.Enums.UserRole.Viewer => "secondary",
+            _ => "secondary"
+        };
+    }
+}

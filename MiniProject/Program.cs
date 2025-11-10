@@ -1,0 +1,3 @@
+﻿using MiniProject;
+
+GradeManagement.RunGradeManagementSystem();
